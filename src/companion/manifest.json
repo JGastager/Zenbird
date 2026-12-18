@@ -1,0 +1,43 @@
+{
+  "manifest_version": 2,
+  "name": "Zen Dark – Ergänzung",
+  "version": "0.2.0",
+  "description": "Ergänzung zum Theme Zen Dark: gestaltet Mail-Inhalt, Einstellungen, Add-ons-Verwaltung, Kontoeinstellungen und Dialoge im Zen-Stil.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "zen-dark-reader@thunderbird-theme",
+      "strict_min_version": "128.0"
+    }
+  },
+  "background": {
+    "scripts": [
+      "background.js"
+    ]
+  },
+  "permissions": [
+    "messagesModify",
+    "compose"
+  ],
+  "experiment_apis": {
+    "zenPages": {
+      "schema": "api/schema.json",
+      "parent": {
+        "scopes": [
+          "addon_parent"
+        ],
+        "paths": [
+          [
+            "zenPages"
+          ]
+        ],
+        "script": "api/implementation.js",
+        "events": [
+          "startup"
+        ]
+      }
+    }
+  },
+  "web_accessible_resources": [
+    "fonts/*.woff2"
+  ]
+}

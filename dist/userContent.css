@@ -1,0 +1,979 @@
+@namespace html url("http://www.w3.org/1999/xhtml");
+/*
+  Zen Dark – userContent.css (Weg über userChrome.css, ohne die Ergänzung)
+  1) Angezeigte Mails: Hintergrund wie der Lesebereich, Text als ruhige Spalte.
+  2) Einstellungen, Add-ons, Kontoeinstellungen: Zen-Palette (ohne Icons).
+  Wer Theme + „Zen Dark – Ergänzung“ nutzt, braucht diese Datei nicht.
+*/
+@-moz-document url-prefix("mailbox:"), url-prefix("imap:"), url-prefix("news:"), url-prefix("ews:"), url-prefix("graph:") {
+@font-face { font-family: "Zen Inter"; font-weight: 100 900; src: url("fonts/inter-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Zen Inter"; font-weight: 100 900; src: url("fonts/inter-latin-ext-wght-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+
+/* ---- 1. surface: every mail, only while TB renders it dark ----
+   TB sets color-scheme:dark on :root when dark mode + mail.dark-reader.enabled,
+   so light-dark() resolves per message; toggle off → original (Canvas) */
+:root {
+  background-color: light-dark(Canvas, #141413) !important;
+  scrollbar-color: light-dark(auto, #32302C) transparent;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable both-edges;   /* centre stays put when a classic scrollbar appears */
+}
+@media (prefers-color-scheme: dark) {
+  :root, html { background-color: #141413 !important; }
+}
+::selection { background: color-mix(in srgb, AccentColor 35%, transparent); }
+
+/* ---- 2. the reading column: plain text AND simple HTML ----
+   "simple" = no layout tables / fixed widths / bgcolors (= not a newsletter).
+   Same formula as the header → identical left edge. */
+body:is(:has(> .moz-text-plain, > .moz-text-flowed),
+        :not(:has(table[width]:not([class*="moz-header"]), table[style*="width"]:not([class*="moz-header"]), table[align="center"], table[bgcolor],
+                  td[width], td[bgcolor], center, [style*="max-width"], [style*="width:6"], [style*="width: 6"]))) {
+  box-sizing: border-box;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 24px max(28px, calc(50% - 320px)) 72px !important;
+  background: transparent !important;
+  font-family: "Zen Inter", Inter, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;  /* not !important: sender fonts win */
+  font-size: 15px;
+  line-height: 1.65;
+  color: light-dark(CanvasText, #D6D1CA);
+  overflow-wrap: anywhere;
+}
+body:is(:has(> .moz-text-plain, > .moz-text-flowed)) > :is(.moz-text-plain, .moz-text-flowed) {
+  font-family: "Zen Inter", Inter, "Segoe UI", system-ui, sans-serif !important;
+  font-size: 15px !important; line-height: 1.65 !important; white-space: pre-wrap !important;
+}
+/* simple-HTML media never overflows the column */
+body:not(:has(table[width]:not([class*="moz-header"]), td[width], center)) :is(img, video) { max-width: 100% !important; height: auto !important; }
+
+/* ---- 3. newsletters (everything else): untouched layout, small breathing room ---- */
+body:has(table[width]:not([class*="moz-header"]), td[width], center, table[bgcolor]) { margin: 0 !important; padding: 16px 12px 48px !important; }
+
+/* ---- 4. typography details (dark only) ---- */
+@media (prefers-color-scheme: dark) {
+  a:link, a:visited {
+    color: light-dark(LinkText, oklch(from AccentColor max(l, .74) c h));
+    text-decoration-thickness: 1px; text-underline-offset: 2px;
+    text-decoration-color: light-dark(currentColor, color-mix(in srgb, currentColor 40%, transparent));
+  }
+  a:hover { text-decoration-color: currentColor; }
+  blockquote[type="cite"] {
+    margin: 14px 0 !important; padding: 2px 0 2px 14px !important;
+    border-inline-start: 2px solid light-dark(#CCCCCC, #3A3833) !important;
+    color: light-dark(inherit, #A29D95) !important;
+  }
+  blockquote[type="cite"] blockquote[type="cite"] { border-inline-start-color: light-dark(#DDDDDD, #2C2B27) !important; }
+  .moz-cite-prefix { color: light-dark(inherit, #8E8982); font-size: 13px; margin-block-end: 6px; }
+  :is(.moz-signature, .moz-txt-sig) { color: light-dark(inherit, #8E8982) !important; font-size: 13px; }
+  pre:not(.moz-quote-pre), code {
+    font: 13px/1.55 "Cascadia Mono", Consolas, monospace;
+    background: light-dark(#F4F4F4, #1C1B19); border-radius: 10px;
+  }
+  pre:not(.moz-quote-pre) { padding: 12px 14px; white-space: pre-wrap; }
+  code { padding: 1px 5px; border-radius: 6px; }
+  hr { border: 0; block-size: 1px; background: light-dark(#DDD, #2C2B27); margin: 24px 0; }
+}
+}
+@-moz-document url-prefix("about:preferences"), url-prefix("about:addons"), url-prefix("about:accountsettings") {
+/* Zen Dark – Ergänzung: Stile für Einstellungen, Add-ons, Kontoeinstellungen und Dialoge.
+   Wird aus zen.css erzeugt. */
+:root {
+  --zen-bg: #181816;          /* Grundfläche */
+  --zen-bg-deep: #141413;     /* Lesebereich, eine Spur tiefer */
+  --zen-surface: #201F1D;     /* Felder */
+  --zen-raised: #272623;      /* Auswahl, aktive Tabs */
+  --zen-hover: #222120;       /* Hover, gewählte Mail */
+  --zen-line: #2C2B27;        /* nur wo eine Linie wirklich nötig ist */
+  --zen-text: #E8E4DE;
+  --zen-text-2: #B8B2A9;
+  --zen-muted: #8E8982;
+  /* Akzent = Akzentfarbe von Windows (bzw. des Systems).
+     AccentColor/AccentColorText sind CSS-Systemfarben und folgen der
+     Einstellung in Windows → Personalisierung → Farben automatisch.
+     Für einen festen Akzent hier z. B. #DDB98C (Sand) und #1B140B eintragen. */
+  --zen-accent: AccentColor;
+  /* Akzent als Schrift/Icon auf Dunkel: dunkle Windows-Akzente (Blau, Violett,
+     Rot) werden aufgehellt, damit sie lesbar bleiben; helle bleiben wie sie sind. */
+  --zen-accent-ink: oklch(from var(--zen-accent) max(l, 0.74) c h);
+  /* Statusfarben: klar und eindeutig, Flächen nur getönt */
+  --zen-success: #4CC47A;
+  --zen-warning: #F5B83D;
+  --zen-danger: #F26D5B;
+  --zen-success-soft: color-mix(in srgb, var(--zen-success) 18%, var(--zen-surface));
+  --zen-warning-soft: color-mix(in srgb, var(--zen-warning) 18%, var(--zen-surface));
+  --zen-danger-soft: color-mix(in srgb, var(--zen-danger) 18%, var(--zen-surface));
+  --zen-accent-soft: color-mix(in srgb, var(--zen-accent) 14%, transparent);
+  --zen-accent-hover: color-mix(in srgb, var(--zen-accent) 88%, white);
+  --zen-on-accent: AccentColorText;
+  --zen-radius-sm: 10px;
+  --zen-radius: 12px;
+  --zen-radius-lg: 14px;
+  --zen-font-text: "Zen Inter", "Inter Variable", Inter, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --zen-font-head: "Zen Manrope", "Manrope Variable", Manrope, "Zen Inter", Inter, "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+
+  /* Thunderbird-eigene Variablen auf die Zen-Palette lenken */
+  --selected-item-color: var(--zen-accent) !important;
+  --selected-item-text-color: var(--zen-on-accent) !important;
+  --focus-outline-color: var(--zen-accent) !important;
+}
+
+/* Thunderbirds eigene Graupalette (kühles Zink) auf warme Zen-Töne umbiegen.
+   Damit stimmen auch Kalender, Adressbuch, Chat, Dialoge und Menüs. */
+:root {
+  --color-gray-90: #181816 !important;
+  --color-gray-80: #222120 !important;
+  --color-gray-70: #32302C !important;
+  --color-gray-60: #43413B !important;
+  --color-gray-50: #6E6A64 !important;
+  --color-gray-40: #8E8982 !important;
+  --color-gray-30: #B8B2A9 !important;
+  --color-gray-20: #D6D1CA !important;
+  --color-gray-10: #E8E4DE !important;
+  --color-gray-05: #F3F0EB !important;
+  --color-neutral-200: #2C2B27 !important;
+
+  --color-surface-base-dark: #181816 !important;
+  --color-surface-raised-dark: #222120 !important;
+  --color-surface-subtle-dark: #201F1D !important;
+  --color-surface-deep-dark: #32302C !important;
+  --color-surface-border-dark: #2C2B27 !important;
+  --color-surface-border-intense-dark: #43413B !important;
+  --color-surface-lower-dark: #141413 !important;
+  --color-text-base-dark: #E8E4DE !important;
+  --color-text-secondary-dark: #B8B2A9 !important;
+  --color-text-base-inverted-dark: #181816 !important;
+
+  --color-surface-base: var(--color-surface-base-dark) !important;
+  --color-surface-raised: var(--color-surface-raised-dark) !important;
+  --color-surface-subtle: var(--color-surface-subtle-dark) !important;
+  --color-surface-deep: var(--color-surface-deep-dark) !important;
+  --color-surface-border: var(--color-surface-border-dark) !important;
+  --color-surface-border-intense: var(--color-surface-border-intense-dark) !important;
+  --color-surface-lower: var(--color-surface-lower-dark) !important;
+  --color-text-base: var(--color-text-base-dark) !important;
+  --color-text-secondary: var(--color-text-secondary-dark) !important;
+
+  --layout-background-0: #181816 !important;
+  --layout-background-1: #201F1D !important;
+  --layout-background-2: #222120 !important;
+  --layout-background-3: #272623 !important;
+  --layout-background-4: #32302C !important;
+  --layout-border-0: #2C2B27 !important;
+  --layout-border-1: #2C2B27 !important;
+  --layout-border-2: #43413B !important;
+
+  scrollbar-color: #32302C transparent !important;
+}
+/* Seitenhintergrund jedes Dokuments (about:3pane, about:message, Dialoge) */
+:root,
+#tabpanelcontainer {
+  background-color: var(--zen-bg) !important;
+}
+#messagepanebox {
+  background-color: var(--zen-bg-deep) !important;
+}
+calendar-minimonth {
+  background-color: transparent !important;
+  border-color: transparent !important;
+}
+/* Tastenkürzel im Platzhalter der Suchfelder: leise, ohne Rahmen,
+   gleiche Schrift wie der Text statt fetter Monospace-Großbuchstaben */
+kbd {
+  display: inline-block !important;
+  border: none !important;
+  border-radius: 5px !important;
+  background-color: var(--zen-raised) !important;
+  color: var(--zen-muted) !important;
+  font-family: var(--zen-font-text) !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  line-height: 16px !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  padding: 0 5px !important;
+  margin-inline: 1px !important;
+  box-shadow: none !important;
+  vertical-align: 1px !important;
+}
+.kbd-container {
+  display: block !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  color: var(--zen-muted) !important;
+  font-family: var(--zen-font-text) !important;
+}
+/* Inter überall in der Oberfläche, wie im Entwurf */
+:root,
+menupopup,
+menu,
+menuitem,
+panel,
+tooltip,
+button,
+input,
+textarea,
+select,
+menulist,
+tree,
+treechildren {
+  font-family: var(--zen-font-text) !important;
+}
+
+/* Menüs & Popups
+   Unter Windows zeichnet Thunderbird Panels mit dem halbdurchsichtigen
+   Mica-Effekt (fast schwarz) und mischt Hover-Flächen aus der Akzentfarbe.
+   Beides wird hier auf ruhige, neutrale Zen-Flächen umgestellt. */
+:root menupopup,
+:root panel {
+  --panel-background-color: var(--zen-surface) !important;
+  --panel-background: var(--zen-surface) !important;
+  --arrowpanel-background: var(--zen-surface) !important;
+  --panel-text-color: var(--zen-text) !important;
+  --arrowpanel-color: var(--zen-text) !important;
+  --panel-border-color: var(--zen-line) !important;
+  --arrowpanel-border-color: var(--zen-line) !important;
+  --panel-border-radius: var(--zen-radius) !important;
+  --panel-separator-color: var(--zen-line) !important;
+  --panel-background-color-dimmed: #2C2B27 !important;
+  --panel-background-color-dimmed-further: #32302C !important;
+  --panel-background-color-dimmed-even-further: #43413B !important;
+  --menuitem-border-radius: 8px !important;
+}
+:root panel[type="arrow"] {
+  appearance: none !important;
+}
+/* Zen-Menüs: Fläche mit 6 px Rand, Zeilen 30 px, gerundete Auswahl, weicher Schatten */
+:root menupopup {
+  --panel-padding: 6px 0 !important;
+  --panel-shadow: 0 12px 36px rgba(0, 0, 0, 0.5) !important;
+  --panel-shadow-margin: 12px !important;
+  --panel-border-radius: 14px !important;
+  font-size: 13px !important;
+}
+:root menupopup > :is(menu, menuitem) {
+  min-height: 30px !important;
+  margin-inline: 6px !important;
+  padding-block: 4px !important;
+  padding-inline: 10px 12px !important;
+  border-radius: 8px !important;
+  color: var(--zen-text-2) !important;
+}
+:root menupopup > :is(menu, menuitem) :is(.menu-text, .menu-iconic-text, .menu-accel, .menu-iconic-accel) {
+  font-size: 13px !important;
+}
+:root menupopup > :is(menu, menuitem) :is(.menu-accel, .menu-iconic-accel, .menu-accel-container) {
+  color: var(--zen-muted) !important;
+}
+:root menupopup > :is(menu, menuitem):not([disabled])[_moz-menuactive] {
+  background-color: var(--zen-raised) !important;
+  color: var(--zen-text) !important;
+}
+:root menupopup > :is(menu, menuitem)[disabled] {
+  color: #6E6A64 !important;
+}
+:root menupopup > menuseparator {
+  appearance: none !important;
+  padding: 0 !important;
+  margin: 5px 12px !important;
+  border: none !important;
+  border-top: 1px solid var(--zen-line) !important;
+}
+:root menupopup > menucaption {
+  padding: 8px 16px 4px !important;
+  color: var(--zen-muted) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  background: transparent !important;
+}
+/* Haken und Auswahlpunkte in Menüs im Akzent */
+:root menupopup > menuitem:is([checked="true"], [selected="true"][type="radio"]) {
+  color: var(--zen-text) !important;
+}
+/* Panels (Hauptmenü ≡, Ansicht, Ordner-Menü): gleiche Fläche wie Menüs */
+:root panel {
+  --panel-padding: 6px !important;
+  --panel-border-radius: 14px !important;
+  --panel-shadow: 0 12px 36px rgba(0, 0, 0, 0.5) !important;
+}
+:root panelview {
+  background-color: var(--zen-surface) !important;
+}
+:root panelview .subviewbutton {
+  min-height: 32px !important;
+  margin: 0 6px !important;
+  padding: 6px 10px !important;
+  border-radius: 8px !important;
+  font-size: 13px !important;
+  color: var(--zen-text-2) !important;
+  background-color: transparent !important;
+}
+:root panelview .subviewbutton:not([disabled]):is(:hover, [open], :focus-visible) {
+  background-color: var(--zen-raised) !important;
+  color: var(--zen-text) !important;
+}
+:root panelview .subviewbutton :is(.toolbarbutton-text, .toolbarbutton-multiline-text) {
+  padding-inline-start: 10px !important;
+}
+:root panelview .subviewbutton .toolbarbutton-icon {
+  width: 16px !important;
+  height: 16px !important;
+}
+:root panelview toolbarseparator {
+  appearance: none !important;
+  margin: 5px 12px !important;
+  border: none !important;
+  border-top: 1px solid var(--zen-line) !important;
+  min-height: 0 !important;
+}
+:root panelview .panel-header {
+  min-height: 40px !important;
+  padding: 4px 6px !important;
+  border-bottom: none !important;
+}
+:root panelview .panel-header h1 {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: var(--zen-text) !important;
+}
+:root panelview .panel-header ~ toolbarseparator:first-of-type {
+  margin-top: 0 !important;
+}
+/* Hauptmenü: Thundermail-Kopf ohne Verlaufslinie, ruhig */
+:root .tbpro-divider {
+  height: 1px !important;
+  background: var(--zen-line) !important;
+  border: none !important;
+}
+/* Dichte und Schriftgröße im Hauptmenü: ruhige Segment-Knöpfe */
+:root #appMenu-uiDensity-controls,
+:root #appMenu-fontSize-controls {
+  gap: 4px !important;
+}
+:root :is(#appMenu-uiDensity-controls, #appMenu-fontSize-controls) .subviewbutton,
+:root :is(#appmenu_uiDensityCompact, #appmenu_uiDensityNormal, #appmenu_uiDensityTouch) {
+  min-width: 30px !important;
+  min-height: 28px !important;
+  margin: 0 !important;
+  padding: 4px 6px !important;
+  border: none !important;
+  border-radius: 8px !important;
+  background-color: transparent !important;
+}
+:root :is(#appmenu_uiDensityCompact, #appmenu_uiDensityNormal, #appmenu_uiDensityTouch):is([checked="true"], [checked]) {
+  background-color: var(--zen-raised) !important;
+  color: var(--zen-accent-ink) !important;
+  outline: none !important;
+}
+:root #appMenu-fontSizeReset-button {
+  border: none !important;
+  border-radius: 8px !important;
+  background-color: var(--zen-raised) !important;
+  min-width: 48px !important;
+}
+tooltip {
+  --panel-background-color: var(--zen-raised) !important;
+  --panel-text-color: var(--zen-text) !important;
+  --panel-border-color: var(--zen-line) !important;
+  border-radius: 8px !important;
+}
+
+/* ═════════════ Buttons, Hinweisleisten ═════════════ */
+:root {
+  --button-border-radius: 8px !important;
+  --button-primary-border-color: transparent !important;
+  --button-border-color: transparent !important;
+}
+/* Hinweisleisten (z. B. „Alle Kalender deaktiviert“): ruhig statt knallgelb */
+notification-message,
+moz-message-bar {
+  --message-bar-background-color: var(--zen-raised) !important;
+  --message-bar-text-color: var(--zen-text) !important;
+  --message-bar-icon-color: var(--zen-accent-ink) !important;
+  --message-bar-border-color: transparent !important;
+  --message-bar-border-radius: var(--zen-radius-sm) !important;
+}
+/* Warnung, Erfolg, Fehler: Fläche leicht getönt, Icon in der Statusfarbe,
+   Text bleibt hell und gut lesbar */
+/* Info: Fläche in der Akzentfarbe getönt; Text überall gut lesbar hell */
+notification-message:is([type="info"], :not([type])),
+moz-message-bar:is([type="info"], :not([type])) {
+  --message-bar-background-color: color-mix(in srgb, var(--zen-accent-ink) 18%, var(--zen-surface)) !important;
+}
+notification-message,
+moz-message-bar {
+  --message-bar-text-color: #F2EEE8 !important;
+  /* Schließen- und Aktionsknöpfe ohne Rahmen */
+  --button-border-color: transparent !important;
+  --button-border-color-hover: transparent !important;
+  --button-border-color-active: transparent !important;
+}
+notification-message[type="warning"],
+moz-message-bar[type="warning"] {
+  --message-bar-background-color: var(--zen-warning-soft) !important;
+  --message-bar-icon-color: var(--zen-warning) !important;
+  --icon-color-warning: var(--zen-warning) !important;
+}
+notification-message[type="success"],
+moz-message-bar[type="success"] {
+  --message-bar-background-color: var(--zen-success-soft) !important;
+  --message-bar-text-color: var(--zen-text) !important;
+  --message-bar-icon-color: var(--zen-success) !important;
+  --icon-color-success: var(--zen-success) !important;
+}
+notification-message:is([type="error"], [type="critical"]),
+moz-message-bar:is([type="error"], [type="critical"]) {
+  --message-bar-background-color: var(--zen-danger-soft) !important;
+  --message-bar-text-color: var(--zen-text) !important;
+  --message-bar-icon-color: var(--zen-danger) !important;
+  --icon-color-critical: var(--zen-danger) !important;
+}
+
+/* Thunderbirds eigene Statusfarben (Formularfehler, Erfolgs-Meldungen,
+   „Löschen“-Knöpfe, Zertifikatswarnungen …) auf die Zen-Töne lenken */
+:root {
+  --color-success-soft: var(--zen-success-soft) !important;
+  --color-success-default: var(--zen-success) !important;
+  --color-success-hover: color-mix(in srgb, var(--zen-success) 85%, white) !important;
+  --color-success-pressed: color-mix(in srgb, var(--zen-success) 85%, black) !important;
+  --color-warning-soft: var(--zen-warning-soft) !important;
+  --color-warning-default: var(--zen-warning) !important;
+  --color-warning-hover: color-mix(in srgb, var(--zen-warning) 85%, white) !important;
+  --color-warning-pressed: color-mix(in srgb, var(--zen-warning) 85%, black) !important;
+  --color-critical-soft: var(--zen-danger-soft) !important;
+  --color-critical-default: var(--zen-danger) !important;
+  --color-critical-hover: color-mix(in srgb, var(--zen-danger) 85%, white) !important;
+  --color-critical-pressed: color-mix(in srgb, var(--zen-danger) 85%, black) !important;
+  --color-text-success: var(--zen-success) !important;
+  --color-text-warning: var(--zen-warning) !important;
+  --color-text-critical: var(--zen-danger) !important;
+  --icon-color-success: var(--zen-success) !important;
+  --icon-color-critical: var(--zen-danger) !important;
+  --icon-color-warning: var(--zen-warning) !important;
+  --critical-button-background: var(--zen-danger) !important;
+  --critical-button-background-hover: color-mix(in srgb, var(--zen-danger) 88%, white) !important;
+  --critical-button-background-active: color-mix(in srgb, var(--zen-danger) 85%, black) !important;
+  --critical-button-color: #1E1311 !important;
+  --critical-button-border: transparent !important;
+}
+
+/* Dialoge und Formularfelder: Thunderbird nutzt hier die Systemfarben
+   (Dialog/Field), im Dark-Mode ein kühles Blaugrau. */
+dialog,
+window,
+:root > dialog {
+  background-color: var(--zen-bg) !important;
+  color: var(--zen-text) !important;
+}
+input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="image"], [type="button"], [type="submit"], [type="reset"], [type="file"]),
+textarea,
+search-textbox,
+html|input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="image"], [type="button"], [type="submit"], [type="reset"], [type="file"]) {
+  background-color: var(--zen-surface) !important;
+  border-color: var(--zen-line) !important;
+  color: var(--zen-text) !important;
+  border-radius: 8px !important;
+}
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--zen-accent) 70%, transparent) !important;
+  outline-offset: -1px !important;
+}
+menulist {
+  background-color: var(--zen-surface) !important;
+  border-color: var(--zen-line) !important;
+  color: var(--zen-text) !important;
+  border-radius: 8px !important;
+}
+/* Checkboxen und Radio-Buttons im Zen-Stil (Schalter/Toggles bleiben unberührt).
+   Ohne Bild-Erlaubnis (manche Dialoge) bleibt die Akzentfläche als Zeichen für „an“. */
+input[type="checkbox"]:not(.toggle-checkbox),
+checkbox > .checkbox-check {
+  appearance: none !important;
+  box-sizing: border-box !important;
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px !important;
+  min-height: 16px !important;
+  border: 1.5px solid #43413B !important;
+  border-radius: 5px !important;
+  background-color: var(--zen-surface) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+input[type="checkbox"]:not(.toggle-checkbox):checked,
+input[type="checkbox"]:not(.toggle-checkbox):indeterminate,
+checkbox[checked] > .checkbox-check {
+  border-color: transparent !important;
+  background-color: var(--zen-accent) !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2212%22 height=%2212%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22none%22 stroke=%22AccentColorText%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 stroke-width=%222.6%22 d=%22m5 14l3.5 3.5L19 6.5%22/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  background-size: 12px 12px !important;
+  list-style-image: none !important;
+}
+input[type="radio"],
+radio > .radio-check {
+  appearance: none !important;
+  box-sizing: border-box !important;
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px !important;
+  min-height: 16px !important;
+  border: 1.5px solid #43413B !important;
+  border-radius: 50% !important;
+  background-color: var(--zen-surface) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+input[type="radio"]:checked,
+radio[selected] > .radio-check {
+  border-color: var(--zen-accent) !important;
+  background-image: radial-gradient(circle, var(--zen-accent) 0 3.5px, transparent 4px) !important;
+  list-style-image: none !important;
+}
+input[type="checkbox"]:not(.toggle-checkbox, :disabled):hover,
+checkbox:not([disabled]):hover > .checkbox-check,
+input[type="radio"]:not(:disabled):hover,
+radio:not([disabled]):hover > .radio-check {
+  border-color: #6E6A64 !important;
+}
+input[type="checkbox"]:not(.toggle-checkbox):checked:not(:disabled):hover,
+checkbox[checked]:not([disabled]):hover > .checkbox-check {
+  border-color: transparent !important;
+  background-color: var(--zen-accent-hover) !important;
+}
+input[type="checkbox"]:not(.toggle-checkbox):disabled,
+checkbox[disabled] > .checkbox-check,
+input[type="radio"]:disabled,
+radio[disabled] > .radio-check {
+  opacity: 0.4 !important;
+}
+input[type="checkbox"]:not(.toggle-checkbox):focus-visible,
+input[type="radio"]:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--zen-accent) 60%, transparent) !important;
+  outline-offset: 2px !important;
+}
+
+/* Baumlisten in Dialogen (z. B. Feed-Abonnements, Filter) */
+tree {
+  background-color: var(--zen-bg) !important;
+  color: var(--zen-text) !important;
+  border-color: var(--zen-line) !important;
+}
+treechildren::-moz-tree-row(hover) {
+  background-color: var(--zen-hover) !important;
+}
+treechildren::-moz-tree-row(selected) {
+  background-color: var(--zen-raised) !important;
+}
+treechildren::-moz-tree-cell-text(selected) {
+  color: var(--zen-text) !important;
+}
+treechildren::-moz-tree-row(selected, focus) {
+  background-color: color-mix(in srgb, var(--zen-accent) 18%, var(--zen-raised)) !important;
+}
+
+
+/* Inhaltsseiten (Einstellungen, Add-ons, Kontoeinstellungen) */
+:root {
+  --sidebar-background: var(--zen-bg) !important;
+  --background-color-box: var(--zen-surface) !important;
+  --background-color-box-info: var(--zen-raised) !important;
+  --border-color: var(--zen-line) !important;
+  --border-color-box-info: var(--zen-line) !important;
+  --in-content-accent-color: var(--zen-accent) !important;
+  --in-content-deemphasized-text: var(--zen-muted) !important;
+  --background-color-list-item-hover: var(--zen-hover) !important;
+  --text-color-list-item-hover: var(--zen-text) !important;
+  --button-background-color: var(--zen-surface) !important;
+  --button-hover-background-color: var(--zen-raised) !important;
+  --button-active-background-color: #32302C !important;
+  --button-text-color: var(--zen-text) !important;
+  --input-background-color: var(--zen-surface) !important;
+  --input-border-color: var(--zen-line) !important;
+  font-family: var(--zen-font-text);
+}
+
+/* Mehrfachauswahl („2 Themen“): ruhige Übersicht im Stil des Lesebereichs */
+body:has(> #headingWrapper) {
+  background-color: var(--zen-bg-deep) !important;
+  color: var(--zen-text) !important;
+  font-family: var(--zen-font-text) !important;
+}
+#headingWrapper {
+  background-color: transparent !important;
+  border: none !important;
+  padding: 22px 28px 10px !important;
+  gap: 8px !important;
+  color: var(--zen-text) !important;
+}
+#heading {
+  font-family: var(--zen-font-head) !important;
+  font-size: 22px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.02em !important;
+  color: var(--zen-text) !important;
+}
+#summarySubtitle {
+  font-size: 12px !important;
+  color: var(--zen-muted) !important;
+}
+#header-view-toolbar {
+  gap: 4px !important;
+}
+#header-view-toolbar toolbarbutton,
+#header-view-toolbar button {
+  appearance: none !important;
+  min-height: 34px !important;
+  padding: 0 12px !important;
+  border: none !important;
+  border-radius: var(--zen-radius) !important;
+  background-color: transparent !important;
+  color: var(--zen-text-2) !important;
+  fill: var(--zen-text-2) !important;
+  box-shadow: none !important;
+  font-weight: 500 !important;
+}
+#header-view-toolbar toolbarbutton:hover,
+#header-view-toolbar button:hover {
+  background-color: var(--zen-surface) !important;
+  color: var(--zen-text) !important;
+  fill: var(--zen-text) !important;
+}
+#content:has(#messageList) {
+  padding: 8px 28px 40px !important;
+}
+#messageList {
+  max-width: 760px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+}
+#messageList > li {
+  margin: 0 !important;
+  padding: 12px 16px 14px 28px !important;
+  border: none !important;
+  border-radius: var(--zen-radius-lg) !important;
+  background-color: var(--zen-surface) !important;
+}
+#messageList > li.unread::before {
+  content: "" !important;
+  inset-inline-start: 13px !important;
+  inset-block-start: 22px !important;
+  width: 6px !important;
+  height: 6px !important;
+  border-radius: 50% !important;
+  background-color: var(--zen-accent-ink) !important;
+}
+#messageList .star {
+  inset-inline-start: 8px !important;
+  inset-block-start: 16px !important;
+  fill: var(--zen-warning) !important;
+  stroke: var(--zen-warning) !important;
+}
+#messageList .item-header {
+  font-size: 13px !important;
+  padding-block: 0 4px !important;
+}
+#messageList .item-header .link,
+#messageList .item-header button.subject {
+  color: var(--zen-text) !important;
+  font-weight: 600 !important;
+}
+#messageList .author,
+#messageList .count,
+#messageList .date,
+#messageList .info {
+  color: var(--zen-muted) !important;
+  font-weight: 500 !important;
+  font-size: 12px !important;
+}
+#messageList .snippet {
+  color: var(--zen-text-2) !important;
+  font-size: 12.5px !important;
+  line-height: 1.6 !important;
+}
+#messageList .tag {
+  border-radius: 6px !important;
+  padding: 2px 7px !important;
+}
+#footer,
+.info.footer,
+#content > .info {
+  color: var(--zen-muted) !important;
+}
+#messageList + * ,
+#content:has(#messageList) > :not(#messageList) {
+  margin-top: 14px !important;
+}
+/* Einstellungen: Suchfeld breit genug für den Platzhalter in Inter */
+#searchInput {
+  min-width: 260px !important;
+}
+
+/* ═════ Navigation in Einstellungen und Add-ons: wie die Leiste links ═════
+   Zeilen 44 px, Rundung 14, Icon 20 px. Ruhend gedämpft, gewählt mit
+   Fläche und Icon in der Akzentfarbe. */
+#categories > richlistitem.category,
+.sidebar-footer-link {
+  min-height: 44px !important;
+  margin: 0 0 6px !important;
+  padding: 0 12px !important;
+  gap: 12px !important;
+  column-gap: 12px !important;
+  border: none !important;
+  border-radius: 14px !important;
+  background-color: transparent !important;
+  color: var(--zen-text-2) !important;
+  outline-offset: -2px !important;
+}
+#categories > richlistitem.category:not([selected]):hover,
+.sidebar-footer-link:hover {
+  background-color: var(--zen-hover) !important;
+  color: var(--zen-text) !important;
+}
+#categories > richlistitem.category[selected] {
+  background-color: var(--zen-raised) !important;
+  color: var(--zen-text) !important;
+}
+#categories > richlistitem.category .category-name,
+.sidebar-footer-link .sidebar-footer-label {
+  font-size: 13px !important;
+  margin: 0 !important;
+}
+#categories > richlistitem.category > .category-icon,
+.sidebar-footer-link img,
+.sidebar-footer-link .sidebar-footer-icon {
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px !important;
+  margin: 0 !important;
+  mask-repeat: no-repeat !important;
+  mask-position: center !important;
+  mask-size: 20px 20px !important;
+}
+/* Maske nur dort, wo es ein Zen-Icon gibt – sonst bliebe ein graues Quadrat */
+:is(#category-general, #category-appearance, #category-compose, #category-privacy, #category-chat, #category-qrexport, #category-calendar) > .category-icon,
+:is(#accountButton, #addonsButton, #prefsButton) img {
+  object-position: -999px -999px !important;
+  background-color: var(--zen-muted) !important;
+}
+:is(#category-general, #category-appearance, #category-compose, #category-privacy, #category-chat, #category-qrexport, #category-calendar)[selected] > .category-icon {
+  background-color: var(--zen-accent-ink) !important;
+}
+#category-general > .category-icon { mask-image: var(--zen-mask-pref-general) !important; }
+#category-appearance > .category-icon { mask-image: var(--zen-mask-pref-appearance) !important; }
+#category-compose > .category-icon { mask-image: var(--zen-mask-pref-compose) !important; }
+#category-privacy > .category-icon { mask-image: var(--zen-mask-pref-privacy) !important; }
+#category-chat > .category-icon { mask-image: var(--zen-mask-pref-chat) !important; }
+#category-qrexport > .category-icon { mask-image: var(--zen-mask-pref-qrexport) !important; }
+#category-calendar > .category-icon { mask-image: var(--zen-mask-pref-calendar) !important; }
+#accountButton img,
+#accountButton .sidebar-footer-icon { mask-image: var(--zen-mask-pref-account) !important; }
+#prefsButton img,
+#prefsButton .sidebar-footer-icon { mask-image: var(--zen-mask-pref-general) !important; }
+#addonsButton img,
+#addonsButton .sidebar-footer-icon { mask-image: var(--zen-mask-pref-addons) !important; }
+
+/* Add-ons-Verwaltung: gleiche Maße über die Variablen der Navigation */
+moz-page-nav,
+moz-page-nav-button {
+  --page-nav-button-icon-size: 24px !important;
+  --page-nav-button-height: 44px !important;
+  --page-nav-button-gap: 10px !important;
+  --page-nav-button-padding: 0 10px !important;
+  --page-nav-button-border-radius: 14px !important;
+  --page-nav-button-font-size: 13px !important;
+  --page-nav-button-text-color: var(--zen-text-2) !important;
+  --page-nav-button-text-color-hover: var(--zen-text) !important;
+  --page-nav-button-background-color: transparent !important;
+  --page-nav-button-background-color-hover: var(--zen-hover) !important;
+  --page-nav-button-background-color-selected: var(--zen-raised) !important;
+}
+moz-page-nav-button {
+  border-radius: 14px !important;
+  margin-block-end: 6px !important;
+}
+
+/* ═════ Prüfung: Einstellungen, Kontoeinstellungen, Add-ons ═════ */
+/* Seitentitel wie der Listenkopf: Manrope 26/600 */
+#mainPrefPane h1,
+.subcategory > h1,
+.dialogheader-title,
+#page-header + * h1,
+.header-name {
+  font-family: var(--zen-font-head) !important;
+  font-size: 26px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.02em !important;
+  color: var(--zen-text) !important;
+}
+.dialogheader {
+  margin-block-end: 18px !important;
+}
+#mainPrefPane h2,
+#mainPrefPane .subcategory h2 {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  color: var(--zen-text) !important;
+}
+/* Ruhige Knöpfe: 34 px, Rundung 10, Fläche statt Rahmen */
+:is(button, html|button):not(.button-primary, .button-flat, .icon-button, .toggle-button, .ghost-button, [type="checkbox"], .tab, .category, .spinner-button, .tree-button-more):not(:is(moz-page-nav-button, moz-button) *) {
+  min-height: 32px !important;
+  border: none !important;
+  border-radius: 10px !important;
+  background-color: var(--zen-surface) !important;
+  color: var(--zen-text) !important;
+  padding-inline: 14px !important;
+}
+:is(button, html|button):not(.button-primary, .button-flat, .icon-button, .toggle-button, .ghost-button, [type="checkbox"], .tab, .category, .spinner-button, .tree-button-more):not([disabled], :disabled):hover {
+  background-color: var(--zen-raised) !important;
+}
+/* Felder und Auswahllisten: 32 px, Rundung 10, ohne Rahmen */
+input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="image"], [type="button"], [type="submit"], [type="reset"], [type="file"]),
+html|input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="image"], [type="button"], [type="submit"], [type="reset"], [type="file"]),
+menulist {
+  min-height: 32px !important;
+  border-color: transparent !important;
+  border-radius: 10px !important;
+}
+input:focus-visible,
+textarea:focus-visible {
+  outline: 1px solid var(--zen-accent-ink) !important;
+  outline-offset: 0 !important;
+}
+/* Zahlenfelder ohne System-Pfeile */
+input[type="number"] {
+  appearance: textfield !important;
+  background-color: var(--zen-surface) !important;
+  padding-inline: 10px !important;
+  -moz-appearance: textfield !important;
+  width: 72px !important;
+}
+/* Farbwahl: runder Farbpunkt statt Systemrahmen */
+input[type="color"] {
+  appearance: none !important;
+  width: 28px !important;
+  height: 28px !important;
+  padding: 0 !important;
+  border: 2px solid var(--zen-line) !important;
+  border-radius: 8px !important;
+  background: none !important;
+}
+input[type="color"]::-moz-color-swatch {
+  border: none !important;
+  border-radius: 5px !important;
+}
+/* Löschen im Kontokopf: leise Gefahren-Schaltfläche statt knallrot */
+.dialogheader button,
+button.danger-button,
+button[class*="destructive"] {
+  background-color: color-mix(in srgb, var(--zen-danger) 12%, transparent) !important;
+  color: var(--zen-danger) !important;
+  border: none !important;
+  border-radius: 10px !important;
+  fill: var(--zen-danger) !important;
+}
+.dialogheader button:hover,
+button.danger-button:hover,
+button[class*="destructive"]:hover {
+  background-color: color-mix(in srgb, var(--zen-danger) 20%, transparent) !important;
+}
+/* Kontenbaum: Zeilen wie die Ordnerliste */
+#accounttree li > .container {
+  min-height: 34px !important;
+  margin-inline: 6px !important;
+  border-radius: 10px !important;
+  outline: none !important;
+}
+#accounttree li:not(.selected) > .container:hover {
+  background-color: var(--zen-hover) !important;
+}
+#accounttree li.selected > .container {
+  background-color: var(--zen-raised) !important;
+  color: var(--zen-text) !important;
+}
+/* Untere Links (Konten, Erweiterungen …): gleiche Schriftgröße wie oben */
+.sidebar-footer-link,
+.sidebar-footer-link * {
+  font-size: 13px !important;
+}
+/* Add-ons: Titel in Manrope, Karten einstufig */
+.main-heading,
+#page-header .header-name,
+h1.header-name {
+  font-family: var(--zen-font-head) !important;
+  font-size: 26px !important;
+  font-weight: 600 !important;
+}
+addon-card .addon.card,
+.card {
+  border: none !important;
+  border-radius: 14px !important;
+  background-color: var(--zen-surface) !important;
+  box-shadow: none !important;
+}
+
+/* Mehrfachauswahl: Kopf wie im Lesebereich – Titel in der Lesespalte,
+   Aktionen rechts als ruhige Icon-Knöpfe, Stern als Kontur */
+#headingWrapper {
+  container-type: inline-size !important;
+  padding: 22px 24px 14px !important;
+  align-items: center !important;
+}
+#heading {
+  margin-inline-start: max(0px, calc((100cqw - 640px) / 2)) !important;
+  display: flex !important; align-items: baseline !important; gap: 10px !important;
+}
+#summarySubtitle { margin: 0 !important; }
+#content:has(#messageList) {
+  padding: 8px max(24px, calc((100% - 640px) / 2)) 40px !important;
+}
+#header-view-toolbar { gap: 2px !important; align-items: center !important; }
+#header-view-toolbar toolbarbutton,
+#header-view-toolbar button {
+  display: grid !important; place-items: center !important;
+  inline-size: 34px !important; min-inline-size: 34px !important;
+  block-size: 34px !important; min-height: 34px !important;
+  padding: 0 !important; margin: 0 !important;
+  border-radius: 12px !important;
+}
+#header-view-toolbar toolbarbutton .toolbarbutton-text { display: none !important; }
+#header-view-toolbar toolbarbutton .toolbarbutton-icon { inline-size: 18px !important; block-size: 18px !important; margin: 0 !important; }
+#header-view-toolbar toolbarbutton:active,
+#header-view-toolbar button:active { background-color: var(--zen-raised) !important; }
+#starMessageButton img {
+  content: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2218%22 height=%2218%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22none%22 stroke=%22%238E8982%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 stroke-width=%221.75%22 d=%22M12.797 2.905c.458.665 1.15 1.803 1.854 3.14c.543 1.032.815 1.548 1.204 1.825c.39.276.957.361 2.092.531c1.573.236 2.734.491 3.4.654a.86.86 0 0 1 .65.845a.9.9 0 0 1-.236.611c-.697.767-1.412 1.573-2.29 2.45c-.866.864-1.299 1.296-1.446 1.765c-.147.47-.042 1.053.169 2.22a48 48 0 0 1 .498 3.476a.98.98 0 0 1-1.15 1.06c-.492-.124-1.623-.697-3.417-1.758c-1.053-.622-1.579-.932-2.126-.932s-1.072.31-2.125.932c-1.794 1.06-2.924 1.634-3.416 1.758a.98.98 0 0 1-1.15-1.06a48 48 0 0 1 .498-3.475c.21-1.168.316-1.752.169-2.22c-.147-.47-.58-.902-1.445-1.766c-.879-.877-1.594-1.683-2.29-2.45a.9.9 0 0 1-.238-.61c0-.4.263-.75.651-.846a39 39 0 0 1 3.4-.654c1.135-.17 1.703-.255 2.092-.531c.39-.277.66-.793 1.204-1.825c.703-1.337 1.396-2.475 1.854-3.14A.96.96 0 0 1 12 2.5a.96.96 0 0 1 .797.405%22/%3E%3C/svg%3E") !important;
+  inline-size: 18px !important; block-size: 18px !important;
+}
+#starMessageButton:hover img { content: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2218%22 height=%2218%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22none%22 stroke=%22%23E8E4DE%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 stroke-width=%221.75%22 d=%22M12.797 2.905c.458.665 1.15 1.803 1.854 3.14c.543 1.032.815 1.548 1.204 1.825c.39.276.957.361 2.092.531c1.573.236 2.734.491 3.4.654a.86.86 0 0 1 .65.845a.9.9 0 0 1-.236.611c-.697.767-1.412 1.573-2.29 2.45c-.866.864-1.299 1.296-1.446 1.765c-.147.47-.042 1.053.169 2.22a48 48 0 0 1 .498 3.476a.98.98 0 0 1-1.15 1.06c-.492-.124-1.623-.697-3.417-1.758c-1.053-.622-1.579-.932-2.126-.932s-1.072.31-2.125.932c-1.794 1.06-2.924 1.634-3.416 1.758a.98.98 0 0 1-1.15-1.06a48 48 0 0 1 .498-3.475c.21-1.168.316-1.752.169-2.22c-.147-.47-.58-.902-1.445-1.766c-.879-.877-1.594-1.683-2.29-2.45a.9.9 0 0 1-.238-.61c0-.4.263-.75.651-.846a39 39 0 0 1 3.4-.654c1.135-.17 1.703-.255 2.092-.531c.39-.277.66-.793 1.204-1.825c.703-1.337 1.396-2.475 1.854-3.14A.96.96 0 0 1 12 2.5a.96.96 0 0 1 .797.405%22/%3E%3C/svg%3E") !important; }
+#starMessageButton.flagged img { content: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2218%22 height=%2218%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22%23F5B83D%22 stroke=%22%23F5B83D%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 stroke-width=%221.75%22 d=%22M12.797 2.905c.458.665 1.15 1.803 1.854 3.14c.543 1.032.815 1.548 1.204 1.825c.39.276.957.361 2.092.531c1.573.236 2.734.491 3.4.654a.86.86 0 0 1 .65.845a.9.9 0 0 1-.236.611c-.697.767-1.412 1.573-2.29 2.45c-.866.864-1.299 1.296-1.446 1.765c-.147.47-.042 1.053.169 2.22a48 48 0 0 1 .498 3.476a.98.98 0 0 1-1.15 1.06c-.492-.124-1.623-.697-3.417-1.758c-1.053-.622-1.579-.932-2.126-.932s-1.072.31-2.125.932c-1.794 1.06-2.924 1.634-3.416 1.758a.98.98 0 0 1-1.15-1.06a48 48 0 0 1 .498-3.475c.21-1.168.316-1.752.169-2.22c-.147-.47-.58-.902-1.445-1.766c-.879-.877-1.594-1.683-2.29-2.45a.9.9 0 0 1-.238-.61c0-.4.263-.75.651-.846a39 39 0 0 1 3.4-.654c1.135-.17 1.703-.255 2.092-.531c.39-.277.66-.793 1.204-1.825c.703-1.337 1.396-2.475 1.854-3.14A.96.96 0 0 1 12 2.5a.96.96 0 0 1 .797.405%22/%3E%3C/svg%3E") !important; }
+
+/* Designprüfung 3: Mehrfachauswahl */
+#heading { font-size: 26px !important; }
+#summarySubtitle { font-size: 12px !important; color: var(--zen-muted) !important; }
+#header-view-toolbar toolbarbutton, #header-view-toolbar button {
+  inline-size: 38px !important; min-inline-size: 38px !important; block-size: 38px !important; min-height: 38px !important;
+}
+#messageList li:not(.starred) .star { display: none !important; }
+#messageList li.starred .star { background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22%23F5B83D%22 stroke=%22%23F5B83D%22 stroke-linejoin=%22round%22 stroke-width=%221.75%22 d=%22M12.797 2.905c.458.665 1.15 1.803 1.854 3.14c.543 1.032.815 1.548 1.204 1.825c.39.276.957.361 2.092.531c1.573.236 2.734.491 3.4.654a.86.86 0 0 1 .65.845a.9.9 0 0 1-.236.611c-.697.767-1.412 1.573-2.29 2.45c-.866.864-1.299 1.296-1.446 1.765c-.147.47-.042 1.053.169 2.22a48 48 0 0 1 .498 3.476a.98.98 0 0 1-1.15 1.06c-.492-.124-1.623-.697-3.417-1.758c-1.053-.622-1.579-.932-2.126-.932s-1.072.31-2.125.932c-1.794 1.06-2.924 1.634-3.416 1.758a.98.98 0 0 1-1.15-1.06a48 48 0 0 1 .498-3.475c.21-1.168.316-1.752.169-2.22c-.147-.47-.58-.902-1.445-1.766c-.879-.877-1.594-1.683-2.29-2.45a.9.9 0 0 1-.238-.61c0-.4.263-.75.651-.846a39 39 0 0 1 3.4-.654c1.135-.17 1.703-.255 2.092-.531c.39-.277.66-.793 1.204-1.825c.703-1.337 1.396-2.475 1.854-3.14A.96.96 0 0 1 12 2.5a.96.96 0 0 1 .797.405%22/%3E%3C/svg%3E") !important; background-size: 14px !important; background-repeat: no-repeat !important; background-position: center !important; }
+#messageList li { border-radius: 14px !important; }
+#messageList ~ *, #info, #summaryFooter { color: var(--zen-muted) !important; font-size: 12px !important; }
+
+:root {
+  --zen-mask-pref-general: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22 viewBox=%220 0 24 24%22%3E%3Cg fill=%22none%22 stroke=%22black%22 stroke-width=%221.75%22%3E%3Cpath d=%22M15.5 12a3.5 3.5 0 1 1-7 0a3.5 3.5 0 0 1 7 0Z%22/%3E%3Cpath stroke-linecap=%22round%22 d=%22M21.011 14.097c.522-.141.783-.212.886-.346c.103-.135.103-.351.103-.784v-1.934c0-.433 0-.65-.103-.784s-.364-.205-.886-.345c-1.95-.526-3.171-2.565-2.668-4.503c.139-.533.208-.8.142-.956s-.256-.264-.635-.479l-1.725-.98c-.372-.21-.558-.316-.725-.294s-.356.21-.733.587c-1.459 1.455-3.873 1.455-5.333 0c-.377-.376-.565-.564-.732-.587c-.167-.022-.353.083-.725.295l-1.725.979c-.38.215-.57.323-.635.48c-.066.155.003.422.141.955c.503 1.938-.718 3.977-2.669 4.503c-.522.14-.783.21-.886.345S2 10.6 2 11.033v1.934c0 .433 0 .65.103.784s.364.205.886.346c1.95.526 3.171 2.565 2.668 4.502c-.139.533-.208.8-.142.956s.256.264.635.48l1.725.978c.372.212.558.317.725.295s.356-.21.733-.587c1.46-1.457 3.876-1.457 5.336 0c.377.376.565.564.732.587c.167.022.353-.083.726-.295l1.724-.979c.38-.215.57-.323.635-.48s-.003-.422-.141-.955c-.504-1.937.716-3.976 2.666-4.502Z%22/%3E%3C/g%3E%3C/svg%3E");
+  --zen-mask-pref-appearance: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22 viewBox=%220 0 24 24%22%3E%3Cg fill=%22none%22 stroke=%22black%22 stroke-width=%221.75%22%3E%3Cpath d=%22M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12s4.477 10 10 10c.842 0 2 .116 2-1c0-.609-.317-1.079-.631-1.546c-.46-.683-.917-1.359-.369-2.454c.667-1.333 1.778-1.333 3.482-1.333c.851 0 1.851 0 3.018-.167c2.101-.3 2.5-1.592 2.5-3.5Z%22/%3E%3Ccircle cx=%229.5%22 cy=%228.5%22 r=%221.5%22/%3E%3Ccircle cx=%2216.5%22 cy=%229.5%22 r=%221.5%22/%3E%3Cpath stroke-linecap=%22round%22 stroke-linejoin=%22round%22 d=%22M7.125 15H7m.25 0a.25.25 0 1 1-.5 0a.25.25 0 0 1 .5 0%22/%3E%3C/g%3E%3C/svg%3E");
+  --zen-mask-pref-compose: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22 viewBox=%220 0 24 24%22%3E%3Cg fill=%22none%22 stroke=%22black%22 stroke-linecap=%22round%22 stroke-width=%221.75%22%3E%3Cpath stroke-linejoin=%22round%22 d=%22m15.214 5.982l1.402-1.401a1.982 1.982 0 0 1 2.803 2.803l-1.401 1.402m-2.804-2.804L6.98 14.216c-1.045 1.046-1.568 1.568-1.924 2.205S4.342 18.561 4 20c1.438-.342 2.942-.7 3.579-1.056s1.16-.879 2.205-1.924l8.234-8.234m-2.804-2.804l2.804 2.804%22/%3E%3Cpath d=%22M11 20h6%22/%3E%3C/g%3E%3C/svg%3E");
+  --zen-mask-pref-privacy: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22 viewBox=%220 0 24 24%22%3E%3Cg fill=%22none%22 stroke=%22black%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 stroke-width=%221.75%22%3E%3Cpath d=%22M12 14.5v3m1-3a1 1 0 1 1-2 0a1 1 0 0 1 2 0M16.5 9V6.5a4.5 4.5 0 1 0-9 0V9%22/%3E%3Cpath d=%22M4.268 18.845c.225 1.67 1.608 2.979 3.292 3.056c1.416.065 2.855.099 4.44.099s3.024-.034 4.44-.1c1.684-.076 3.067-1.385 3.292-3.055c.147-1.09.268-2.207.268-3.345s-.121-2.255-.268-3.345c-.225-1.67-1.608-2.979-3.292-3.056A95 95 0 0 0 12 9c-1.585 0-3.024.034-4.44.1c-1.684.076-3.067 1.385-3.292 3.055C4.12 13.245 4 14.362 4 15.5s.121 2.255.268 3.345%22/%3E%3C/g%3E%3C/svg%3E");
+  --zen-mask-pref-chat: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22 viewBox=%220 0 24 24%22%3E%3Cg fill=%22none%22 stroke=%22black%22 stroke-linejoin=%22round%22 stroke-width=%221.75%22%3E%3Cpath stroke-linecap=%22square%22 d=%22M12 21.5A9.5 9.5 0 1 0 2.5 12c0 1.338.164 2.56.619 3.695c.699 1.742.563 3.23-.619 4.805c1.361.664 3.368.642 4.5-.427a9.44 9.44 0 0 0 5 1.427Z%22/%3E%3Cpath stroke-linecap=%22round%22 d=%22M12.2 12H12m-4.3 0h-.2m9.2 0h-.2m-4.1 0a.4.4 0 1 1-.8 0a.4.4 0 0 1 .8 0m-4.5 0a.4.4 0 1 1-.8 0a.4.4 0 0 1 .8 0m9 0a.4.4 0 1 1-.8 0a.4.4 0 0 1 .8 0%22/%3E%3C/g%3E%3C/svg%3E");
+  --zen-mask-pref-qrexport: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22 viewBox=%220 0 24 24%22%3E%3Cg fill=%22none%22 stroke=%22black%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 stroke-width=%221.75%22%3E%3Cpath d=%22M13.5 2h-3c-2.357 0-3.536 0-4.268.732S5.5 4.643 5.5 7v10c0 2.357 0 3.535.732 4.268S8.143 22 10.5 22h3c2.357 0 3.535 0 4.268-.732c.732-.733.732-1.911.732-4.268V7c0-2.357 0-3.536-.732-4.268C17.035 2 15.857 2 13.5 2%22/%3E%3Cpath d=%22M12.125 19H12m.25 0a.25.25 0 1 1-.5 0a.25.25 0 0 1 .5 0%22/%3E%3C/g%3E%3C/svg%3E");
+  --zen-mask-pref-calendar: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22 viewBox=%220 0 24 24%22%3E%3Cg fill=%22none%22 stroke=%22black%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 stroke-width=%221.75%22%3E%3Cpath d=%22M16 2v4M8 2v4m5-2h-2C7.229 4 5.343 4 4.172 5.172S3 8.229 3 12v2c0 3.771 0 5.657 1.172 6.828S7.229 22 11 22h2c3.771 0 5.657 0 6.828-1.172S21 17.771 21 14v-2c0-3.771 0-5.657-1.172-6.828S16.771 4 13 4M3 10h18%22/%3E%3Cpath d=%22M12.126 14H12m.125 4H12m-4.376-4H7.5m.125 4H7.5m9.125-4H16.5m-4.25 0a.25.25 0 1 1-.5 0a.25.25 0 0 1 .5 0m0 4a.25.25 0 1 1-.5 0a.25.25 0 0 1 .5 0m-4.5-4a.25.25 0 1 1-.5 0a.25.25 0 0 1 .5 0m0 4a.25.25 0 1 1-.5 0a.25.25 0 0 1 .5 0m9-4a.25.25 0 1 1-.5 0a.25.25 0 0 1 .5 0%22/%3E%3C/g%3E%3C/svg%3E");
+  --zen-mask-pref-account: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22 viewBox=%220 0 24 24%22%3E%3Cg fill=%22none%22 stroke=%22black%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 stroke-width=%221.75%22%3E%3Cpath d=%22M11 13.5q-.532.015-1 .038c-3.7.181-6.716 3.268-7 6.962m16.67-4.24c.21.365.33.788.33 1.24s-.12.875-.329 1.24A2.5 2.5 0 0 1 17.5 20m-2.17-3.74c-.21.365-.33.788-.33 1.24s.12.875.329 1.24A2.5 2.5 0 0 0 17.5 20m0 0v1.5m0-6.5c.93 0 1.74.507 2.17 1.26M17.5 15c-.93 0-1.74.507-2.17 1.26M17.5 15v-1.5m3.5 2l-1.33.76M14 19.5l1.329-.76M21 19.5l-1.329-.76M14 15.5l1.33.76%22/%3E%3Ccircle cx=%2211%22 cy=%226.5%22 r=%224%22/%3E%3C/g%3E%3C/svg%3E");
+  --zen-mask-pref-addons: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22none%22 stroke=%22black%22 stroke-linejoin=%22round%22 stroke-width=%221.75%22 d=%22M12.828 6.001a3 3 0 1 0-5.658 0c-2.285.008-3.504.09-4.292.878S2.008 8.886 2 11.17a3 3 0 1 1 0 5.66c.008 2.284.09 3.503.878 4.291s2.007.87 4.291.878a3 3 0 1 1 5.66 0c2.284-.008 3.503-.09 4.291-.878s.87-2.007.878-4.292a3 3 0 1 0 0-5.658c-.008-2.285-.09-3.504-.878-4.292c-.788-.789-2.007-.87-4.292-.878Z%22/%3E%3C/svg%3E");
+}
+
+}

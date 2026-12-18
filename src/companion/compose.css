@@ -1,0 +1,69 @@
+/* Zen Dark – Schreibfläche (nur Anzeige) */
+@font-face { font-family: "Zen Inter"; font-weight: 100 900; src: url("fonts/inter-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Zen Inter"; font-weight: 100 900; src: url("fonts/inter-latin-ext-wght-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+
+html { background-color: #141413 !important; }
+body {
+  /* gleiche Spalte wie Reader und Kopf: 640 + 2 × 28 */
+  max-width: 696px;
+  box-sizing: border-box;
+  margin: 0 auto !important;
+  padding: 20px 28px 64px !important;
+  min-height: 100vh;
+  background: transparent !important;
+  font-family: "Zen Inter", Inter, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font-size: 15px;            /* Mockup-Textarea: 15px / 1.7 */
+  line-height: 1.7;
+  color: #E8E4DE;
+  caret-color: oklch(from AccentColor max(l, 0.74) c h);
+  font-feature-settings: "cv11", "ss01";
+  overflow-wrap: anywhere;
+}
+/* Nur Text ohne eigene Schrift bekommt Inter; vom Nutzer gewählte Schriften bleiben */
+body :is(p, div, li, td) { line-height: inherit; }
+p { margin: 0 0 0.9em; }
+a { color: oklch(from AccentColor max(l, 0.74) c h); text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: 2px; }
+::selection { background-color: color-mix(in srgb, AccentColor 35%, transparent); }
+img { max-width: 100%; height: auto; border-radius: 8px; }
+hr { border: none; border-top: 1px solid #2C2B27; margin: 24px 0; }
+pre, code, tt { font-family: "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+ul, ol { padding-inline-start: 1.4em; }
+
+/* Zitat-Kopfzeile: leise, klein, mit Luft */
+.moz-cite-prefix {
+  margin-top: 28px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #8E8982;
+}
+/* Zitat: ruhiger Balken wie im Reader statt TB-Himmelblau, Text eine Stufe leiser */
+body blockquote[type="cite"],
+body blockquote[type="cite"] blockquote[type="cite"] {
+  margin: 8px 0 0 !important;
+  padding: 2px 0 2px 16px !important;
+  border-inline-start: 2px solid #32302C !important;
+  color: #B8B2A9 !important;
+}
+body blockquote[type="cite"] blockquote[type="cite"] { border-inline-start-color: #2C2B27 !important; color: #8E8982 !important; }
+/* Signatur */
+.moz-signature, pre.moz-signature {
+  margin-top: 24px;
+  font-family: inherit !important;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #8E8982;
+  white-space: pre-wrap;
+}
+/* Weiterleitung */
+.moz-forward-container { margin-top: 24px; color: #B8B2A9; }
+.moz-email-headers-table { font-size: 13px; color: #8E8982; border-spacing: 0 2px; }
+.moz-email-headers-table th { font-weight: 500; padding-inline-end: 12px; text-align: start; }
+
+/* Leerer Text: Platzhalter wie im Mockup (nur wenn wirklich leer) */
+body:has(> br:only-child)::before,
+body:has(> p:only-child > br:only-child)::before {
+  content: "Schreib in Ruhe …";
+  position: absolute;
+  pointer-events: none;
+  color: #6E6A64;
+}

@@ -1,0 +1,67 @@
+# Lucide-Name -> Hugeicons (MIT), Stil "stroke rounded"
+L2H = {
+ 'archive':'archive','arrow-down-narrow-wide':'sorting-01','arrow-down-wide-narrow':'sorting-01','arrow-left':'arrow-left-02',
+ 'arrow-right':'arrow-right-02','arrow-up-down':'sorting-05','arrow-up-narrow-wide':'sorting-02','arrow-up-wide-narrow':'sorting-02',
+ 'award':'award-01','bell':'notification-01','bell-off':'notification-off-01','bell-ring':'notification-02','bold':'text-bold',
+ 'book-marked':'book-bookmark-01','book-plus':'book-open-01','book-user':'contact-book','calendar':'calendar-03',
+ 'calendar-check':'calendar-check-in-01','calendar-clock':'calendar-01','calendar-days':'calendar-02','calendar-plus':'calendar-add-01',
+ 'check':'tick-02','chevron-down':'arrow-down-01','chevron-left':'arrow-left-01','chevron-right':'arrow-right-01','chevron-up':'arrow-up-01',
+ 'chevrons-down':'arrow-down-double','chevrons-down-up':'arrow-shrink-02','chevrons-right':'arrow-right-double','chevrons-up':'arrow-up-double',
+ 'circle-alert':'alert-circle','circle-check':'checkmark-circle-02','circle-dot':'record','circle-help':'help-circle',
+ 'circle-minus':'minus-sign-circle','circle-plus':'add-circle','clipboard-paste':'clipboard','clock':'clock-01','cloud-download':'cloud-download',
+ 'columns-3':'layout-3-column','contact':'contact-01','copy':'copy-01','download':'download-04','ellipsis':'more-horizontal',
+ 'ellipsis-vertical':'more-vertical','eye':'view','eye-off':'view-off','file':'file-01','file-input':'file-import','file-output':'file-export',
+ 'file-pen':'file-edit','file-pen-line':'file-edit','file-text':'file-02','fingerprint':'finger-print','flask-conical':'test-tube',
+ 'folder':'folder-01','folder-down':'folder-download','folder-search':'folder-search','forward':'redo-03','globe':'globe-02',
+ 'handshake':'agreement-02','heart':'favourite','id-card':'id','image-off':'image-not-found-01','inbox':'inbox',
+ 'indent-decrease':'text-indent-less','indent-increase':'text-indent-more','info':'information-circle','italic':'text-italic',
+ 'key-round':'key-01','keyboard':'keyboard','layout-grid':'grid-view','layout-panel-left':'layout-left','link':'link-01',
+ 'list':'left-to-right-list-bullet','list-checks':'task-done-01','list-filter':'filter-horizontal','list-ordered':'left-to-right-list-number',
+ 'lock':'square-lock-02','lock-open':'square-unlock-02','mail':'mail-01','mails':'mail-02','maximize-2':'arrow-expand-diagonal-01','menu':'menu-01',
+ 'message-circle':'bubble-chat','message-circle-plus':'bubble-chat-add','messages-square':'message-multiple-01','minimize-2':'arrow-shrink-02',
+ 'moon':'moon-02','newspaper':'news','package':'package','paintbrush':'paint-brush-02','palette':'paint-board','panel-left-close':'sidebar-left-01',
+ 'paperclip':'attachment-01','pencil':'pencil-edit-01','pencil-line':'pencil-edit-02','pin':'pin','plus':'add-01','power':'power-socket-01',
+ 'printer':'printer','puzzle':'puzzle','quote':'quote-down','receipt':'invoice-01','redo-2':'redo','refresh-cw':'refresh','repeat':'repeat',
+ 'repeat-1':'repeat-one-01','reply':'reply','reply-all':'reply-all','rss':'rss','scissors':'scissor-01','search':'search-01',
+ 'send':'sent','settings':'settings-02','shield':'shield-01','shield-x':'shield-blockchain','sliders-horizontal':'preference-horizontal',
+ 'smartphone':'smart-phone-01','sparkles':'sparkles','spell-check':'spell-check','square-check':'checkmark-square-02','square-plus':'add-square',
+ 'star':'star','strikethrough':'text-strikethrough','sun':'sun-03','tag':'tag-01','trash-2':'delete-02','triangle-alert':'alert-02',
+ 'type':'text-font','undo-2':'undo','upload':'upload-04','user':'user','user-check':'user-check-01','user-cog':'user-settings-01',
+ 'user-plus':'user-add-01','user-round':'user-circle','user-x':'user-remove-01','users':'user-multiple','video':'video-01','wifi':'wifi-01',
+ 'wifi-off':'wifi-off-01','wrench':'wrench-01','x':'cancel-01',
+}
+# Thunderbird-Variable -> Hugeicons: passendstes Motiv der Bibliothek je Funktion
+TBV = {
+ # Mail-Ordner und -Aktionen
+ 'inbox':'inbox','get-mail':'refresh','outbox':'inbox-upload','sent':'sent','draft':'license-draft',
+ 'file-draft':'license-draft','template':'note-01','spam':'spam','trash':'delete-02','archive':'archive',
+ 'unread':'inbox-unread','mail':'mail-01','mail-list':'mail-02','mail-secure':'mail-secure-01','mail-lock':'mail-lock-01',
+ 'new-mail':'mail-edit-01','reply':'art:reply','reply-all':'art:reply-all','reply-list':'art:reply-all',
+ 'forward':'art:forward','redirect':'share-08','conversation':'message-multiple-01','thread':'message-multiple-01',
+ 'replies':'message-multiple-02','newsletter':'news','folder-save':'floppy-disk','folder-compact':'folder-zip',
+ 'folder-filter':'folder-search','attachment':'attachment-01','star':'star','tag':'tag-01',
+ # Sortieren, Filtern, Ansicht
+ 'filter':'filter','display-options':'preference-horizontal','sort':'sorting-05','ascending':'sort-by-up-01',
+ 'descending':'sort-by-down-01','layout':'layout-left','column-menu':'layout-3-column','spaces-menu':'grid-view',
+ 'collapse':'chevrons-down-up','eye':'view','hidden':'view-off','thread-ignored':'view-off-slash','subthread-ignored':'view-off-slash',
+ # Kalender und Aufgaben
+ 'calendar':'calendar-03','calendar-empty':'calendar-03','calendar-today':'calendar-02','nav-today':'calendar-02',
+ 'calendar-imip':'calendar-check-in-01','calendar-invite':'calendar-add-01','new-event':'calendar-add-01',
+ 'date-time':'calendar-clock','tasks':'task-done-01','new-task':'task-add-01','recurrence':'repeat','recurrence-exception':'repeat-one-01',
+ # Kontakte
+ 'address-book':'address-book','address-book-new':'book-plus','new-address-book':'book-plus','address-book-remote':'book-bookmark-01',
+ 'contact':'contact-01','new-contact':'user-add-01','user':'user','user-list':'user-group','new-user-list':'user-group',
+ 'guest-attending':'user-check-01','guest-declined':'user-remove-01','guest-maybe':'user-question-01' ,
+ # Chat und Hinweise
+ 'chat':'bubble-chat','new-chat':'bubble-chat-add','notification':'notification-01','bell':'notification-01',
+ 'bell-ring':'notification-02','notify':'notification-02','bell-disabled':'notification-off-01',
+ 'warning':'alert-02','warning-dialog':'alert-02','error-circle':'alert-circle','info':'information-circle',
+ 'question':'help-circle','question-dialog':'help-circle','tentative':'help-circle','success':'checkmark-circle-02',
+ # Konto, Sicherheit, System
+ 'account-settings':'account-setting-01','account-sync':'refresh','sync':'refresh','settings':'settings-02','tools':'wrench-01',
+ 'lock':'square-lock-02','lock-disabled':'square-unlock-02','key':'key-01','new-key':'key-01','shield':'shield-01','globe-secure':'globe-lock',
+ 'online':'wifi-01','offline':'wifi-off-01','quit':'logout-03','mobile-export':'send-to-mobile','extension':'puzzle',
+ 'app-menu-addon':'puzzle','app-menu':'menu-01','more':'more-horizontal','kebab':'more-vertical','features':'sparkles',
+ 'paint-brush':'paint-brush-02','moon':'moon-02','sun':'sun-03','print':'printer','priority':'arrow-up-double',
+ 'priority-low':'arrow-down-double','overflow':'arrow-right-double',
+}

@@ -1,0 +1,3412 @@
+/*
+  Zen Dark – Thunderbird Theme
+  Version 0.2.0 · geprüft mit Thunderbird 162 (Release)
+
+  Diese Datei lädt das Theme über „theme_experiment“. Thunderbird spielt sie in
+  jedes Dokument mit Theme-Unterstützung ein: das Hauptfenster (messenger.xhtml),
+  about:3pane (Ordner, Liste) und about:message (Mail-Kopf).
+  Jede Regel greift deshalb nur in dem Dokument, in dem ihr Element existiert.
+
+  Dieselbe Datei funktioniert auch als userChrome.css.
+  Farben zentral ändern: die Werte unten in :root anpassen.
+
+  Schrift: Inter (Text) und Manrope (Überschriften), dieselben wie im Entwurf.
+  Die Ergänzung „Zen Dark – Ergänzung“ bringt beide mit („Zen Inter“,
+  „Zen Manrope“). Ohne sie greifen installierte Inter/Manrope, sonst Segoe UI.
+*/
+
+@namespace html url("http://www.w3.org/1999/xhtml");
+
+:root {
+  --zen-bg: #181816;          /* Grundfläche */
+  --zen-bg-deep: #141413;     /* Lesebereich, eine Spur tiefer */
+  --zen-surface: #201F1D;     /* Felder */
+  --zen-raised: #272623;      /* Auswahl, aktive Tabs */
+  --zen-hover: #222120;       /* Hover, gewählte Mail */
+  --zen-line: #2C2B27;        /* nur wo eine Linie wirklich nötig ist */
+  --zen-text: #E8E4DE;
+  --zen-text-2: #B8B2A9;
+  --zen-muted: #8E8982;
+  /* Akzent = Akzentfarbe von Windows (bzw. des Systems).
+     AccentColor/AccentColorText sind CSS-Systemfarben und folgen der
+     Einstellung in Windows → Personalisierung → Farben automatisch.
+     Für einen festen Akzent hier z. B. #DDB98C (Sand) und #1B140B eintragen. */
+  --zen-accent: AccentColor;
+  /* Akzent als Schrift/Icon auf Dunkel: dunkle Windows-Akzente (Blau, Violett,
+     Rot) werden aufgehellt, damit sie lesbar bleiben; helle bleiben wie sie sind. */
+  --zen-accent-ink: oklch(from var(--zen-accent) max(l, 0.74) c h);
+  /* Statusfarben: klar und eindeutig, Flächen nur getönt */
+  --zen-success: #4CC47A;
+  --zen-warning: #F5B83D;
+  --zen-danger: #F26D5B;
+  --zen-success-soft: color-mix(in srgb, var(--zen-success) 18%, var(--zen-surface));
+  --zen-warning-soft: color-mix(in srgb, var(--zen-warning) 18%, var(--zen-surface));
+  --zen-danger-soft: color-mix(in srgb, var(--zen-danger) 18%, var(--zen-surface));
+  --zen-accent-soft: color-mix(in srgb, var(--zen-accent) 14%, transparent);
+  --zen-accent-hover: color-mix(in srgb, var(--zen-accent) 88%, white);
+  --zen-on-accent: AccentColorText;
+  --zen-radius-sm: 10px;
+  --zen-radius: 12px;
+  --zen-radius-lg: 14px;
+  --zen-font-text: "Zen Inter", "Inter Variable", Inter, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --zen-font-head: "Zen Manrope", "Manrope Variable", Manrope, "Zen Inter", Inter, "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+
+  /* Thunderbird-eigene Variablen auf die Zen-Palette lenken */
+  --selected-item-color: var(--zen-accent) !important;
+  --selected-item-text-color: var(--zen-on-accent) !important;
+  --focus-outline-color: var(--zen-accent) !important;
+}
+
+/* Thunderbirds eigene Graupalette (kühles Zink) auf warme Zen-Töne umbiegen.
+   Damit stimmen auch Kalender, Adressbuch, Chat, Dialoge und Menüs. */
+:root {
+  --color-gray-90: #181816 !important;
+  --color-gray-80: #222120 !important;
+  --color-gray-70: #32302C !important;
+  --color-gray-60: #43413B !important;
+  --color-gray-50: #6E6A64 !important;
+  --color-gray-40: #8E8982 !important;
+  --color-gray-30: #B8B2A9 !important;
+  --color-gray-20: #D6D1CA !important;
+  --color-gray-10: #E8E4DE !important;
+  --color-gray-05: #F3F0EB !important;
+  --color-neutral-200: #2C2B27 !important;
+
+  --color-surface-base-dark: #181816 !important;
+  --color-surface-raised-dark: #222120 !important;
+  --color-surface-subtle-dark: #201F1D !important;
+  --color-surface-deep-dark: #32302C !important;
+  --color-surface-border-dark: #2C2B27 !important;
+  --color-surface-border-intense-dark: #43413B !important;
+  --color-surface-lower-dark: #141413 !important;
+  --color-text-base-dark: #E8E4DE !important;
+  --color-text-secondary-dark: #B8B2A9 !important;
+  --color-text-base-inverted-dark: #181816 !important;
+
+  --color-surface-base: var(--color-surface-base-dark) !important;
+  --color-surface-raised: var(--color-surface-raised-dark) !important;
+  --color-surface-subtle: var(--color-surface-subtle-dark) !important;
+  --color-surface-deep: var(--color-surface-deep-dark) !important;
+  --color-surface-border: var(--color-surface-border-dark) !important;
+  --color-surface-border-intense: var(--color-surface-border-intense-dark) !important;
+  --color-surface-lower: var(--color-surface-lower-dark) !important;
+  --color-text-base: var(--color-text-base-dark) !important;
+  --color-text-secondary: var(--color-text-secondary-dark) !important;
+
+  --layout-background-0: #181816 !important;
+  --layout-background-1: #201F1D !important;
+  --layout-background-2: #222120 !important;
+  --layout-background-3: #272623 !important;
+  --layout-background-4: #32302C !important;
+  --layout-border-0: #2C2B27 !important;
+  --layout-border-1: #2C2B27 !important;
+  --layout-border-2: #43413B !important;
+
+  scrollbar-color: #32302C transparent !important;
+}
+/* Seitenhintergrund jedes Dokuments (about:3pane, about:message, Dialoge) */
+:root,
+#tabpanelcontainer {
+  background-color: var(--zen-bg) !important;
+}
+#messagepanebox {
+  background-color: var(--zen-bg-deep) !important;
+}
+calendar-minimonth {
+  background-color: transparent !important;
+  border-color: transparent !important;
+}
+/* Tastenkürzel im Platzhalter der Suchfelder: leise, ohne Rahmen,
+   gleiche Schrift wie der Text statt fetter Monospace-Großbuchstaben */
+kbd {
+  display: inline-block !important;
+  border: none !important;
+  border-radius: 5px !important;
+  background-color: var(--zen-raised) !important;
+  color: var(--zen-muted) !important;
+  font-family: var(--zen-font-text) !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  line-height: 16px !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  padding: 0 5px !important;
+  margin-inline: 1px !important;
+  box-shadow: none !important;
+  vertical-align: 1px !important;
+}
+.kbd-container {
+  display: block !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  color: var(--zen-muted) !important;
+  font-family: var(--zen-font-text) !important;
+}
+/* Inter überall in der Oberfläche, wie im Entwurf */
+:root,
+menupopup,
+menu,
+menuitem,
+panel,
+tooltip,
+button,
+input,
+textarea,
+select,
+menulist,
+tree,
+treechildren {
+  font-family: var(--zen-font-text) !important;
+}
+
+/* ═════════════ Hauptfenster (messenger.xhtml) ═════════════ */
+
+#messengerWindow,
+#messengerBody {
+  background-color: var(--zen-bg) !important;
+}
+
+/* Bereichsleiste links: nur Icons, ca. 64 px.
+   --spaces-total-width rückt den restlichen Fensterinhalt passend ein. */
+:root {
+  --spaces-total-width: 68px !important;
+}
+#spacesToolbar {
+  --spaces-button-text-color: var(--zen-muted) !important;
+  --spaces-button-active-text-color: var(--zen-accent-ink) !important;
+  --spaces-button-active-bg-color: var(--zen-line) !important;
+  /* etwas heller als der Rest, gleiche Fläche wie das Suchfeld */
+  background-color: var(--zen-surface) !important;
+  /* Thunderbird legt bei aktivem Fenster einen hellen Verlauf
+     (transparent → 2 % Weiß) über die Leiste: deshalb wurde sie heller. */
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  width: 68px !important;
+  min-width: 68px !important;
+  padding-inline: 0 !important;
+  /* Buttons oben an der Leiste */
+  padding-block-start: 8px !important;
+  align-items: center !important;
+}
+#spacesToolbar .spaces-toolbar-container {
+  align-items: center !important;
+  gap: 6px !important;
+}
+/* Knöpfe genau wie die Ordner-Icons daneben: 44 × 44, Rundung 14 */
+#spacesToolbar .spaces-toolbar-button {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 14px !important;
+  background-color: transparent !important;
+  color: var(--zen-muted) !important;
+  fill: var(--zen-muted) !important;
+  stroke: var(--zen-muted) !important;
+  opacity: 1 !important;
+  box-shadow: none !important;
+  outline-offset: -2px !important;
+}
+#spacesToolbar .spaces-toolbar-button:hover {
+  background-color: var(--zen-hover) !important;
+}
+#spacesToolbar .spaces-toolbar-button.current {
+  background-color: var(--zen-raised) !important;
+  color: var(--zen-accent-ink) !important;
+  fill: var(--zen-accent-ink) !important;
+  stroke: var(--zen-accent-ink) !important;
+}
+/* Icons sind Linien-Icons: Kontur in der Textfarbe, Fläche nur angedeutet */
+#spacesToolbar .spaces-toolbar-button > img {
+  fill: color-mix(in srgb, currentColor 20%, transparent) !important;
+  stroke: currentColor !important;
+  color: inherit !important;
+}
+#spacesToolbar .spaces-toolbar-button.current::before,
+#spacesToolbar .spaces-toolbar-button.current::after {
+  display: none !important;
+}
+
+/* Tabs: ruhige, gerundete Reiter ohne Linien.
+   Aktiver Tab #272623, inaktive nur Text; Schließen-Kreuz nur bei Bedarf. */
+#tabs-toolbar {
+  background-image: none !important;
+  background-color: var(--zen-bg) !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 2px 8px 8px !important;
+  min-height: 0 !important;
+}
+#tabmail-arrowscrollbox,
+#tabmail-tabs {
+  background-color: var(--zen-bg) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+#tabmail-tabs .tabmail-tab {
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 4px 0 0 !important;
+  min-width: 120px !important;
+  max-width: 220px !important;
+  font-family: var(--zen-font-text) !important;
+  font-size: 13px !important;
+}
+#tabmail-tabs .tabmail-tab .tab-stack,
+#tabmail-tabs .tabmail-tab .tab-content {
+  min-height: 32px !important;
+}
+#tabmail-tabs .tabmail-tab .tab-content {
+  padding-inline: 10px 5px !important;
+  gap: 2px !important;
+}
+#tabmail-tabs .tabmail-tab .tab-background {
+  border: none !important;
+  border-radius: var(--zen-radius-sm) !important;
+  box-shadow: none !important;
+  outline: none !important;
+  margin: 0 !important;
+  background-image: none !important;
+  background-color: transparent !important;
+}
+#tabmail-tabs .tabmail-tab:hover .tab-background:not([selected]) {
+  background-color: var(--zen-hover) !important;
+}
+#tabmail-tabs .tabmail-tab .tab-background[selected],
+#tabmail-tabs .tabmail-tab[selected] .tab-background {
+  background-color: var(--zen-raised) !important;
+}
+#tabmail-tabs .tab-line {
+  display: none !important;
+}
+#tabmail-tabs .tabmail-tab .tab-label {
+  color: var(--zen-muted) !important;
+  font-weight: 500 !important;
+}
+#tabmail-tabs .tabmail-tab:hover .tab-label {
+  color: var(--zen-text-2) !important;
+}
+#tabmail-tabs .tabmail-tab[selected] .tab-label {
+  color: var(--zen-text) !important;
+}
+#tabmail-tabs .tabmail-tab .tab-icon-image {
+  opacity: 0.7 !important;
+}
+#tabmail-tabs .tabmail-tab[selected] .tab-icon-image {
+  opacity: 1 !important;
+}
+/* Schließen-Kreuz: klein, leise, nur am aktiven bzw. überfahrenen Tab */
+#tabmail-tabs .tab-close-button {
+  border-radius: 6px !important;
+  padding: 3px !important;
+  margin: 0 !important;
+  opacity: 0.75 !important;
+  color: var(--zen-muted) !important;
+  fill: var(--zen-muted) !important;
+}
+#tabmail-tabs .tabmail-tab:not([selected]):not(:hover) .tab-close-button {
+  visibility: hidden !important;
+}
+#tabmail-tabs .tab-close-button:hover {
+  opacity: 1 !important;
+  background-color: var(--zen-surface) !important;
+  color: var(--zen-text) !important;
+  fill: var(--zen-text) !important;
+}
+#alltabs-button {
+  border-radius: var(--zen-radius-sm) !important;
+  color: var(--zen-muted) !important;
+}
+
+/* Obere Leiste */
+unified-toolbar,
+#unifiedToolbarContainer,
+#unifiedToolbar {
+  background-color: var(--zen-bg) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+#unifiedToolbar .unified-toolbar-button,
+#unifiedToolbar .toolbar-button,
+#unifiedToolbar button {
+  border-radius: var(--zen-radius-sm) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+/* Suchfeld */
+#unifiedToolbarContent global-search-bar {
+  --search-bar-background: var(--zen-surface) !important;
+  --search-bar-border-color: transparent !important;
+  --search-bar-focus-background: var(--zen-hover) !important;
+  border-radius: var(--zen-radius-sm) !important;
+}
+/* „Verfassen“, falls in der oberen Leiste angeordnet */
+#unifiedToolbarContent [item-id="write-message"] button,
+#unifiedToolbarContent .write-message button {
+  background-color: var(--zen-accent) !important;
+  color: var(--zen-on-accent) !important;
+  fill: var(--zen-on-accent) !important;
+  font-weight: 600 !important;
+}
+
+/* Schrift: Inter für die Oberfläche */
+#tabmail-tabs,
+#unifiedToolbar,
+#status-bar {
+  font-family: var(--zen-font-text) !important;
+}
+
+/* Statusleiste: nur bei Bedarf.
+   Sonst unsichtbar und ohne Platzbedarf. Sobald Thunderbird etwas meldet
+   (Abruf, Fortschritt, offline, Speicherplatz, Einladungen, eingeklappte
+   Bereichsleiste, Termin-Infos), erscheint unten links eine kleine Pille. */
+#messengerWindow #status-bar {
+  position: fixed !important;
+  inset-inline-start: calc(var(--spaces-total-width, 0px) + 68px + 12px) !important;
+  bottom: 12px !important;
+  z-index: 20 !important;
+  width: max-content !important;
+  max-width: min(640px, 60vw) !important;
+  min-height: 0 !important;
+  padding: 5px 12px !important;
+  gap: 8px !important;
+  align-items: center !important;
+  border: none !important;
+  border-radius: var(--zen-radius) !important;
+  background-color: var(--zen-raised) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45) !important;
+  color: var(--zen-text-2) !important;
+  font-size: 12px !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translateY(6px) !important;
+  transition: opacity 0.2s ease, transform 0.2s ease !important;
+}
+#messengerWindow #status-bar:has(
+  #statusText:not([value=""]),
+  #statusbar-progresspanel:not([hidden]),
+  #quotaPanel:not([hidden]),
+  #offline-status[offline],
+  #calendar-invitations-panel:not([hidden]),
+  .statusbarpanel.event-dialog:not([collapsed])
+) {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  transform: none !important;
+}
+#status-bar #statusTextBox,
+#status-bar > hbox[role="status"] {
+  flex: 0 1 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+#status-bar #statusText {
+  flex: 0 1 auto !important;
+  margin: 0 !important;
+}
+#status-bar #statusText[value=""],
+#status-bar #urlText[collapsed="true"] {
+  display: none !important;
+}
+/* Online-Symbol nur zeigen, wenn man offline ist */
+#status-bar #offline-status:not([offline]) {
+  display: none !important;
+}
+#status-bar .statusbarpanel:has(> #offline-status:not([offline])) {
+  display: none !important;
+}
+#status-bar #offline-status[offline] {
+  color: var(--zen-warning) !important;
+  fill: var(--zen-warning) !important;
+}
+#status-bar .statusbarpanel {
+  border: none !important;
+  padding-inline: 0 !important;
+}
+#status-bar progress {
+  appearance: none !important;
+  height: 4px !important;
+  min-width: 80px !important;
+  border: none !important;
+  border-radius: 2px !important;
+  background-color: #3A3833 !important;
+}
+#status-bar progress::-moz-progress-bar {
+  border-radius: 2px !important;
+  background-color: var(--zen-accent-ink) !important;
+}
+/* Eingeklappte Bereichsleiste: zurückholen über den Knopf oben links
+   (Menü → „Bereichsleiste anzeigen“), kein zusätzlicher Knopf unten */
+#spacesToolbarReveal {
+  display: none !important;
+}
+
+/* Menüs & Popups
+   Unter Windows zeichnet Thunderbird Panels mit dem halbdurchsichtigen
+   Mica-Effekt (fast schwarz) und mischt Hover-Flächen aus der Akzentfarbe.
+   Beides wird hier auf ruhige, neutrale Zen-Flächen umgestellt. */
+:root menupopup,
+:root panel {
+  --panel-background-color: var(--zen-surface) !important;
+  --panel-background: var(--zen-surface) !important;
+  --arrowpanel-background: var(--zen-surface) !important;
+  --panel-text-color: var(--zen-text) !important;
+  --arrowpanel-color: var(--zen-text) !important;
+  --panel-border-color: var(--zen-line) !important;
+  --arrowpanel-border-color: var(--zen-line) !important;
+  --panel-border-radius: var(--zen-radius) !important;
+  --panel-separator-color: var(--zen-line) !important;
+  --panel-background-color-dimmed: #2C2B27 !important;
+  --panel-background-color-dimmed-further: #32302C !important;
+  --panel-background-color-dimmed-even-further: #43413B !important;
+  --menuitem-border-radius: 8px !important;
+}
+:root panel[type="arrow"] {
+  appearance: none !important;
+}
+/* Zen-Menüs: Fläche mit 6 px Rand, Zeilen 30 px, gerundete Auswahl, weicher Schatten */
+:root menupopup {
+  --panel-padding: 6px 0 !important;
+  --panel-shadow: 0 12px 36px rgba(0, 0, 0, 0.5) !important;
+  --panel-shadow-margin: 12px !important;
+  --panel-border-radius: 14px !important;
+  font-size: 13px !important;
+}
+:root menupopup > :is(menu, menuitem) {
+  min-height: 30px !important;
+  margin-inline: 6px !important;
+  padding-block: 4px !important;
+  padding-inline: 10px 12px !important;
+  border-radius: 8px !important;
+  color: var(--zen-text-2) !important;
+}
+:root menupopup > :is(menu, menuitem) :is(.menu-text, .menu-iconic-text, .menu-accel, .menu-iconic-accel) {
+  font-size: 13px !important;
+}
+:root menupopup > :is(menu, menuitem) :is(.menu-accel, .menu-iconic-accel, .menu-accel-container) {
+  color: var(--zen-muted) !important;
+}
+:root menupopup > :is(menu, menuitem):not([disabled])[_moz-menuactive] {
+  background-color: var(--zen-raised) !important;
+  color: var(--zen-text) !important;
+}
+:root menupopup > :is(menu, menuitem)[disabled] {
+  color: #6E6A64 !important;
+}
+:root menupopup > menuseparator {
+  appearance: none !important;
+  padding: 0 !important;
+  margin: 5px 12px !important;
+  border: none !important;
+  border-top: 1px solid var(--zen-line) !important;
+}
+:root menupopup > menucaption {
+  padding: 8px 16px 4px !important;
+  color: var(--zen-muted) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  background: transparent !important;
+}
+/* Haken und Auswahlpunkte in Menüs im Akzent */
+:root menupopup > menuitem:is([checked="true"], [selected="true"][type="radio"]) {
+  color: var(--zen-text) !important;
+}
+/* Panels (Hauptmenü ≡, Ansicht, Ordner-Menü): gleiche Fläche wie Menüs */
+:root panel {
+  --panel-padding: 6px !important;
+  --panel-border-radius: 14px !important;
+  --panel-shadow: 0 12px 36px rgba(0, 0, 0, 0.5) !important;
+}
+:root panelview {
+  background-color: var(--zen-surface) !important;
+}
+:root panelview .subviewbutton {
+  min-height: 32px !important;
+  margin: 0 6px !important;
+  padding: 6px 10px !important;
+  border-radius: 8px !important;
+  font-size: 13px !important;
+  color: var(--zen-text-2) !important;
+  background-color: transparent !important;
+}
+:root panelview .subviewbutton:not([disabled]):is(:hover, [open], :focus-visible) {
+  background-color: var(--zen-raised) !important;
+  color: var(--zen-text) !important;
+}
+:root panelview .subviewbutton :is(.toolbarbutton-text, .toolbarbutton-multiline-text) {
+  padding-inline-start: 10px !important;
+}
+:root panelview .subviewbutton .toolbarbutton-icon {
+  width: 16px !important;
+  height: 16px !important;
+}
+:root panelview toolbarseparator {
+  appearance: none !important;
+  margin: 5px 12px !important;
+  border: none !important;
+  border-top: 1px solid var(--zen-line) !important;
+  min-height: 0 !important;
+}
+:root panelview .panel-header {
+  min-height: 40px !important;
+  padding: 4px 6px !important;
+  border-bottom: none !important;
+}
+:root panelview .panel-header h1 {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: var(--zen-text) !important;
+}
+:root panelview .panel-header ~ toolbarseparator:first-of-type {
+  margin-top: 0 !important;
+}
+/* Hauptmenü: Thundermail-Kopf ohne Verlaufslinie, ruhig */
+:root .tbpro-divider {
+  height: 1px !important;
+  background: var(--zen-line) !important;
+  border: none !important;
+}
+/* Dichte und Schriftgröße im Hauptmenü: ruhige Segment-Knöpfe */
+:root #appMenu-uiDensity-controls,
+:root #appMenu-fontSize-controls {
+  gap: 4px !important;
+}
+:root :is(#appMenu-uiDensity-controls, #appMenu-fontSize-controls) .subviewbutton,
+:root :is(#appmenu_uiDensityCompact, #appmenu_uiDensityNormal, #appmenu_uiDensityTouch) {
+  min-width: 30px !important;
+  min-height: 28px !important;
+  margin: 0 !important;
+  padding: 4px 6px !important;
+  border: none !important;
+  border-radius: 8px !important;
+  background-color: transparent !important;
+}
+:root :is(#appmenu_uiDensityCompact, #appmenu_uiDensityNormal, #appmenu_uiDensityTouch):is([checked="true"], [checked]) {
+  background-color: var(--zen-raised) !important;
+  color: var(--zen-accent-ink) !important;
+  outline: none !important;
+}
+:root #appMenu-fontSizeReset-button {
+  border: none !important;
+  border-radius: 8px !important;
+  background-color: var(--zen-raised) !important;
+  min-width: 48px !important;
+}
+tooltip {
+  --panel-background-color: var(--zen-raised) !important;
+  --panel-text-color: var(--zen-text) !important;
+  --panel-border-color: var(--zen-line) !important;
+  border-radius: 8px !important;
+}
+
+/* ═════════════ Buttons, Hinweisleisten ═════════════ */
+:root {
+  --button-border-radius: 8px !important;
+  --button-primary-border-color: transparent !important;
+  --button-border-color: transparent !important;
+}
+/* Hinweisleisten (z. B. „Alle Kalender deaktiviert“): ruhig statt knallgelb */
+notification-message,
+moz-message-bar {
+  --message-bar-background-color: var(--zen-raised) !important;
+  --message-bar-text-color: var(--zen-text) !important;
+  --message-bar-icon-color: var(--zen-accent-ink) !important;
+  --message-bar-border-color: transparent !important;
+  --message-bar-border-radius: var(--zen-radius-sm) !important;
+}
+/* Warnung, Erfolg, Fehler: Fläche leicht getönt, Icon in der Statusfarbe,
+   Text bleibt hell und gut lesbar */
+/* Info: Fläche in der Akzentfarbe getönt; Text überall gut lesbar hell */
+notification-message:is([type="info"], :not([type])),
+moz-message-bar:is([type="info"], :not([type])) {
+  --message-bar-background-color: color-mix(in srgb, var(--zen-accent-ink) 18%, var(--zen-surface)) !important;
+}
+notification-message,
+moz-message-bar {
+  --message-bar-text-color: #F2EEE8 !important;
+  /* Schließen- und Aktionsknöpfe ohne Rahmen */
+  --button-border-color: transparent !important;
+  --button-border-color-hover: transparent !important;
+  --button-border-color-active: transparent !important;
+}
+notification-message[type="warning"],
+moz-message-bar[type="warning"] {
+  --message-bar-background-color: var(--zen-warning-soft) !important;
+  --message-bar-icon-color: var(--zen-warning) !important;
+  --icon-color-warning: var(--zen-warning) !important;
+}
+notification-message[type="success"],
+moz-message-bar[type="success"] {
+  --message-bar-background-color: var(--zen-success-soft) !important;
+  --message-bar-text-color: var(--zen-text) !important;
+  --message-bar-icon-color: var(--zen-success) !important;
+  --icon-color-success: var(--zen-success) !important;
+}
+notification-message:is([type="error"], [type="critical"]),
+moz-message-bar:is([type="error"], [type="critical"]) {
+  --message-bar-background-color: var(--zen-danger-soft) !important;
+  --message-bar-text-color: var(--zen-text) !important;
+  --message-bar-icon-color: var(--zen-danger) !important;
+  --icon-color-critical: var(--zen-danger) !important;
+}
+
+/* Thunderbirds eigene Statusfarben (Formularfehler, Erfolgs-Meldungen,
+   „Löschen“-Knöpfe, Zertifikatswarnungen …) auf die Zen-Töne lenken */
+:root {
+  --color-success-soft: var(--zen-success-soft) !important;
+  --color-success-default: var(--zen-success) !important;
+  --color-success-hover: color-mix(in srgb, var(--zen-success) 85%, white) !important;
+  --color-success-pressed: color-mix(in srgb, var(--zen-success) 85%, black) !important;
+  --color-warning-soft: var(--zen-warning-soft) !important;
+  --color-warning-default: var(--zen-warning) !important;
+  --color-warning-hover: color-mix(in srgb, var(--zen-warning) 85%, white) !important;
+  --color-warning-pressed: color-mix(in srgb, var(--zen-warning) 85%, black) !important;
+  --color-critical-soft: var(--zen-danger-soft) !important;
+  --color-critical-default: var(--zen-danger) !important;
+  --color-critical-hover: color-mix(in srgb, var(--zen-danger) 85%, white) !important;
+  --color-critical-pressed: color-mix(in srgb, var(--zen-danger) 85%, black) !important;
+  --color-text-success: var(--zen-success) !important;
+  --color-text-warning: var(--zen-warning) !important;
+  --color-text-critical: var(--zen-danger) !important;
+  --icon-color-success: var(--zen-success) !important;
+  --icon-color-critical: var(--zen-danger) !important;
+  --icon-color-warning: var(--zen-warning) !important;
+  --critical-button-background: var(--zen-danger) !important;
+  --critical-button-background-hover: color-mix(in srgb, var(--zen-danger) 88%, white) !important;
+  --critical-button-background-active: color-mix(in srgb, var(--zen-danger) 85%, black) !important;
+  --critical-button-color: #1E1311 !important;
+  --critical-button-border: transparent !important;
+}
+
+/* Dialoge und Formularfelder: Thunderbird nutzt hier die Systemfarben
+   (Dialog/Field), im Dark-Mode ein kühles Blaugrau. */
+dialog,
+window,
+:root > dialog {
+  background-color: var(--zen-bg) !important;
+  color: var(--zen-text) !important;
+}
+input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="image"], [type="button"], [type="submit"], [type="reset"], [type="file"]),
+textarea,
+search-textbox,
+html|input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="image"], [type="button"], [type="submit"], [type="reset"], [type="file"]) {
+  background-color: var(--zen-surface) !important;
+  border-color: var(--zen-line) !important;
+  color: var(--zen-text) !important;
+  border-radius: 8px !important;
+}
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--zen-accent) 70%, transparent) !important;
+  outline-offset: -1px !important;
+}
+menulist {
+  background-color: var(--zen-surface) !important;
+  border-color: var(--zen-line) !important;
+  color: var(--zen-text) !important;
+  border-radius: 8px !important;
+}
+/* Checkboxen und Radio-Buttons im Zen-Stil (Schalter/Toggles bleiben unberührt).
+   Ohne Bild-Erlaubnis (manche Dialoge) bleibt die Akzentfläche als Zeichen für „an“. */
+input[type="checkbox"]:not(.toggle-checkbox),
+checkbox > .checkbox-check {
+  appearance: none !important;
+  box-sizing: border-box !important;
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px !important;
+  min-height: 16px !important;
+  border: 1.5px solid #43413B !important;
+  border-radius: 5px !important;
+  background-color: var(--zen-surface) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+input[type="checkbox"]:not(.toggle-checkbox):checked,
+input[type="checkbox"]:not(.toggle-checkbox):indeterminate,
+checkbox[checked] > .checkbox-check {
+  border-color: transparent !important;
+  background-color: var(--zen-accent) !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2212%22 height=%2212%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22none%22 stroke=%22AccentColorText%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 stroke-width=%222.6%22 d=%22m5 14l3.5 3.5L19 6.5%22/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  background-size: 12px 12px !important;
+  list-style-image: none !important;
+}
+input[type="radio"],
+radio > .radio-check {
+  appearance: none !important;
+  box-sizing: border-box !important;
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px !important;
+  min-height: 16px !important;
+  border: 1.5px solid #43413B !important;
+  border-radius: 50% !important;
+  background-color: var(--zen-surface) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+input[type="radio"]:checked,
+radio[selected] > .radio-check {
+  border-color: var(--zen-accent) !important;
+  background-image: radial-gradient(circle, var(--zen-accent) 0 3.5px, transparent 4px) !important;
+  list-style-image: none !important;
+}
+input[type="checkbox"]:not(.toggle-checkbox, :disabled):hover,
+checkbox:not([disabled]):hover > .checkbox-check,
+input[type="radio"]:not(:disabled):hover,
+radio:not([disabled]):hover > .radio-check {
+  border-color: #6E6A64 !important;
+}
+input[type="checkbox"]:not(.toggle-checkbox):checked:not(:disabled):hover,
+checkbox[checked]:not([disabled]):hover > .checkbox-check {
+  border-color: transparent !important;
+  background-color: var(--zen-accent-hover) !important;
+}
+input[type="checkbox"]:not(.toggle-checkbox):disabled,
+checkbox[disabled] > .checkbox-check,
+input[type="radio"]:disabled,
+radio[disabled] > .radio-check {
+  opacity: 0.4 !important;
+}
+input[type="checkbox"]:not(.toggle-checkbox):focus-visible,
+input[type="radio"]:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--zen-accent) 60%, transparent) !important;
+  outline-offset: 2px !important;
+}
+
+/* Baumlisten in Dialogen (z. B. Feed-Abonnements, Filter) */
+tree {
+  background-color: var(--zen-bg) !important;
+  color: var(--zen-text) !important;
+  border-color: var(--zen-line) !important;
+}
+treechildren::-moz-tree-row(hover) {
+  background-color: var(--zen-hover) !important;
+}
+treechildren::-moz-tree-row(selected) {
+  background-color: var(--zen-raised) !important;
+}
+treechildren::-moz-tree-cell-text(selected) {
+  color: var(--zen-text) !important;
+}
+treechildren::-moz-tree-row(selected, focus) {
+  background-color: color-mix(in srgb, var(--zen-accent) 18%, var(--zen-raised)) !important;
+}
+
+
+/* ═════════════ Kalender und Aufgaben ═════════════ */
+:root {
+  --viewBackground: var(--zen-bg) !important;
+  --viewBorderColor: var(--zen-line) !important;
+  --viewCalendarHeaderBackground: transparent !important;
+  --viewHighlightBorderColor: color-mix(in srgb, var(--zen-accent) 45%, transparent) !important;
+  --viewTodayBackground: #1B1B19 !important;
+  --viewTodayOffBackground: #191917 !important;
+  --viewTodayDayLabelBackground: var(--zen-accent-soft) !important;
+  --viewTodayWeekendBackground: #1D1D1B !important;
+  --viewWeekendBackground: #1B1B19 !important;
+  --viewHeaderSelectedBackground: color-mix(in srgb, var(--zen-accent) 12%, var(--zen-bg)) !important;
+  --viewDayBoxSelectedBackground: color-mix(in srgb, var(--zen-accent) 7%, var(--zen-bg)) !important;
+  --viewDayBoxOffSelectedBackground: color-mix(in srgb, var(--zen-accent) 6%, #191917) !important;
+  --viewDayBoxOtherSelectedBackground: color-mix(in srgb, var(--zen-accent) 6%, var(--zen-bg-deep)) !important;
+  --viewMonthOtherBackground: var(--zen-bg-deep) !important;
+  --viewMonthWeekLabelBackground: var(--zen-raised) !important;
+  --viewMonthDayOtherBackground: #1A1A18 !important;
+  --viewMonthDayOffLabelBackground: #1D1D1B !important;
+  --viewOffTimeBackground: #191917 !important;
+  --calendar-view-toggle-background: var(--zen-surface) !important;
+  --calendar-view-toggle-selected-background: var(--zen-raised) !important;
+  --calendar-view-toggle-selected-hover-background: var(--zen-raised) !important;
+  --calendar-view-toggle-hover-background: var(--zen-hover) !important;
+  --calendar-view-toggle-shadow-color: transparent !important;
+
+}
+/* Mini-Monat: die Variablen hängen am Element selbst */
+calendar-minimonth {
+  --mmMainBackground: transparent !important;
+  --mmMainBorderColor: transparent !important;
+  --mmBoxBackground: transparent !important;
+  --mmBoxBorderColor: transparent !important;
+  --mmBoxItemColor: var(--zen-muted) !important;
+  --mmDayColor: var(--zen-text-2) !important;
+  --mmDayOtherColor: #6E6A64 !important;
+  --mmDayWeekColor: #6E6A64 !important;
+  --mmDayTodayColor: var(--zen-accent) !important;
+  --mmDayTodayBackground: var(--zen-accent-soft) !important;
+  --mmDaySelectedColor: var(--zen-text) !important;
+  --mmDaySelectedBackground: var(--zen-raised) !important;
+  --mmDaySelectedBorderColor: transparent !important;
+  --mmDaySelectedTodayBackground: var(--zen-accent-soft) !important;
+  --mmDaySelectedTodayBorderColor: transparent !important;
+  --mmDayBorderRadius: 8px !important;
+}
+calendar-minimonth .minimonth-week {
+  background-color: transparent !important;
+}
+.calendar-enable-button {
+  background-color: var(--zen-accent-soft) !important;
+  color: var(--zen-accent-ink) !important;
+  border: none !important;
+}
+#conversationsBox {
+  background-color: var(--zen-bg) !important;
+}
+
+/* ═════════════ about:3pane – Ordnerbereich und Liste ═════════════ */
+
+#paneLayout {
+  background-color: var(--zen-bg) !important;
+  font-family: var(--zen-font-text) !important;
+}
+
+/* Trennlinien zwischen den Bereichen unsichtbar
+   (nur die beiden Bereichs-Teiler, nicht die Spalten-Teiler der Tabelle) */
+#folderPaneSplitter,
+#messagePaneSplitter {
+  border-color: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+#folderPane,
+#folderPaneHeaderBar,
+#folderTree {
+  background-color: var(--zen-bg) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+#folderPaneHeaderBar {
+  padding: 10px 8px !important;
+  gap: 4px !important;
+}
+
+/* „Verfassen“-Button: Akzent als Fläche, dunkler Text, gerundet */
+#folderPaneWriteMessage {
+  background-color: var(--zen-accent) !important;
+  color: var(--zen-on-accent) !important;
+  fill: var(--zen-on-accent) !important;
+  stroke: var(--zen-on-accent) !important;
+  border: none !important;
+  border-radius: var(--zen-radius-sm) !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+  min-height: 34px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+#folderPaneWriteMessage:hover {
+  background-color: var(--zen-accent-hover) !important;
+}
+#folderPaneWriteMessage:disabled {
+  opacity: 0.5 !important;
+}
+#folderPaneMoreButton,
+#folderPaneGetMessages {
+  border-radius: var(--zen-radius-sm) !important;
+  color: var(--zen-muted) !important;
+  fill: var(--zen-muted) !important;
+}
+
+/* Abschnittstitel: klein, Großbuchstaben, gesperrt, gedämpft */
+#folderTree .mode-container {
+  border: none !important;
+  background-color: transparent !important;
+  padding-inline: 20px 12px !important;
+  margin-top: 10px !important;
+}
+#folderTree .mode-name {
+  font-size: 0.75em !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+  color: var(--zen-muted) !important;
+}
+
+/* Ordnerzeilen: gerundet, mit Innenabstand */
+#folderTree li > .container {
+  border-radius: var(--zen-radius-sm) !important;
+  margin-inline: 6px !important;
+  min-height: 34px !important;
+  padding-inline-end: 8px !important;
+  border: none !important;
+  outline: none !important;
+  background-color: transparent !important;
+  color: var(--zen-text-2) !important;
+}
+#folderTree li > .container > .icon {
+  fill: var(--zen-muted) !important;
+  stroke: var(--zen-muted) !important;
+  color: var(--zen-muted) !important;
+}
+#folderTree li:not(.selected) > .container:hover {
+  background-color: var(--zen-hover) !important;
+}
+#folderTree li.selected > .container,
+#folderTree:focus-within li.selected > .container {
+  background-color: var(--zen-raised) !important;
+  color: var(--zen-text) !important;
+}
+#folderTree li.selected > .container > .icon {
+  fill: var(--zen-accent-ink) !important;
+  stroke: var(--zen-accent-ink) !important;
+  color: var(--zen-accent-ink) !important;
+}
+#folderTree {
+  --new-folder-color: var(--zen-text) !important;
+}
+#folderTree li[data-server-type] > .container > .name {
+  color: var(--zen-text) !important;
+  font-weight: 600 !important;
+}
+#folderTree li.unread > .container > .name {
+  font-weight: 600 !important;
+  color: var(--zen-text) !important;
+}
+/* Ungelesen-Zähler als Akzent-Text, ohne Pille */
+#folderTree .folder-count-badge {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding-inline: 2px !important;
+  min-width: 0 !important;
+}
+#folderTree .unread-count {
+  color: var(--zen-accent-ink) !important;
+  font-weight: 600 !important;
+}
+#folderTree .total-count {
+  color: var(--zen-muted) !important;
+}
+#folderTree .new-icon {
+  display: none !important;
+}
+
+/* Kopf der Mail-Liste */
+#threadPane,
+#threadPaneHeaderBar,
+#threadTree {
+  background-color: var(--zen-bg) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+#threadPaneHeaderBar {
+  padding: 18px 20px 12px !important;
+  align-items: baseline !important;
+}
+#threadPaneHeaderBar .list-header-bar-container-start {
+  align-items: baseline !important;
+  gap: 10px !important;
+}
+#threadPaneFolderName {
+  font-family: var(--zen-font-head) !important;
+  font-size: 26px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.02em !important;
+  line-height: 1.15 !important;
+  color: var(--zen-text) !important;
+}
+#threadPaneFolderCount,
+#threadPaneSelectedCount {
+  color: var(--zen-accent-ink) !important;
+  background-color: transparent !important;
+  border: none !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+}
+#threadPaneHeaderBar button {
+  border-radius: var(--zen-radius-sm) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: var(--zen-text-2) !important;
+}
+
+/* Schnellfilter: ruhige Pillen, aktiv mit weichem Akzent */
+#quick-filter-bar {
+  background-color: var(--zen-bg) !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding-inline: 16px !important;
+}
+#quick-filter-bar button,
+#quick-filter-bar .button {
+  border-radius: 999px !important;
+  border-color: transparent !important;
+  background-color: var(--zen-surface) !important;
+  color: var(--zen-text-2) !important;
+  box-shadow: none !important;
+}
+/* Thunderbirds „gedrückt“-Balken vor den Buttons ausblenden;
+   der Zustand wird über die weiche Akzentfläche gezeigt. */
+#quick-filter-bar,
+#threadPaneHeaderBar {
+  --button-pressed-indicator-padding: 0px !important;
+}
+#quick-filter-bar .check-button::before,
+#threadPaneQuickFilterButton::before {
+  display: none !important;
+}
+#threadPaneQuickFilterButton[aria-pressed="true"] {
+  background-color: var(--zen-accent-soft) !important;
+  color: var(--zen-accent-ink) !important;
+}
+#quick-filter-bar .button-group {
+  border: none !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  gap: 4px !important;
+}
+#quick-filter-bar .button-group > button {
+  border-radius: 999px !important;
+  margin: 0 !important;
+}
+#quick-filter-bar button:hover {
+  background-color: var(--zen-raised) !important;
+}
+#quick-filter-bar button[aria-pressed="true"],
+#quick-filter-bar button:checked {
+  background-color: var(--zen-accent-soft) !important;
+  color: var(--zen-accent-ink) !important;
+  fill: var(--zen-accent-ink) !important;
+}
+#quick-filter-bar input[type="search"],
+#quick-filter-bar search-bar {
+  border-radius: var(--zen-radius-sm) !important;
+}
+
+/* Mail-Liste: gemeinsame Farben */
+#threadTree {
+  --unread-indicator-fill: var(--zen-accent-ink) !important;
+  --unread-indicator-stroke: var(--zen-accent-ink) !important;
+  --tree-focus-outline: transparent !important;
+}
+
+/* Kartenansicht: ohne Rahmen, gerundet */
+#threadTree .card-layout > td {
+  padding-inline: 10px !important;
+  background-color: transparent !important;
+  border: none !important;
+}
+/* Die Zeilenhöhe der Karten legt Thunderbird fest – daher hier kein
+   zusätzlicher Innenabstand oben/unten, sonst wird der Text abgeschnitten. */
+#threadTree .card-layout .card-container {
+  background-color: transparent !important;
+  border: none !important;
+  border-radius: var(--zen-radius-lg) !important;
+  box-shadow: none !important;
+  outline: none !important;
+  padding-inline: 12px 10px !important;
+  color: var(--zen-muted) !important;
+}
+#threadTree .card-layout .card-container::before {
+  display: none !important;
+}
+#threadTree .card-layout:hover .card-container {
+  background-color: var(--zen-hover) !important;
+}
+#threadTree .card-layout.selected .card-container,
+#threadTree .card-layout.current.selected .card-container {
+  background-color: var(--zen-hover) !important;
+  color: var(--zen-text-2) !important;
+}
+/* ungelesen: kleiner Akzentpunkt, halbfetter Absender */
+#threadTree .card-layout .read-status {
+  --read-status-icon: var(--icon-dot) !important;
+  --read-status-new: var(--icon-dot) !important;
+  --read-status-fill: var(--zen-accent-ink) !important;
+  --read-status-stroke: var(--zen-accent-ink) !important;
+}
+#threadTree .card-layout:not([data-properties~="unread"]) .read-status {
+  visibility: hidden !important;
+}
+#threadTree .card-layout .sender {
+  color: #A29D95 !important;
+  font-weight: 500 !important;
+}
+#threadTree .card-layout .date {
+  color: var(--zen-muted) !important;
+  font-size: 12px !important;
+  font-weight: 400 !important;
+}
+#threadTree .card-layout .thread-card-subject-container,
+#threadTree .card-layout .thread-card-subject-container * {
+  color: var(--zen-muted) !important;
+  font-weight: 400 !important;
+}
+#threadTree .card-layout[data-properties~="unread"] .sender {
+  color: var(--zen-text) !important;
+  font-weight: 600 !important;
+}
+#threadTree .card-layout[data-properties~="unread"] .thread-card-subject-container,
+#threadTree .card-layout[data-properties~="unread"] .thread-card-subject-container *,
+#threadTree .card-layout.selected .thread-card-subject-container,
+#threadTree .card-layout.selected .thread-card-subject-container * {
+  color: #C7C1B9 !important;
+}
+#threadTree .card-layout.selected .sender {
+  color: var(--zen-text) !important;
+}
+
+/* Stern und Mehr-Knopf nur zeigen, wenn sie gebraucht werden */
+
+
+/* Tabellenansicht */
+#threadTree thead,
+#threadTree thead th {
+  background-color: var(--zen-bg) !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--zen-muted) !important;
+}
+#threadTree .table-layout,
+#threadTree tbody tr:not(.card-layout) {
+  border: none !important;
+  background-color: transparent !important;
+}
+#threadTree tbody tr:not(.card-layout) td {
+  border: none !important;
+}
+#threadTree tbody tr:not(.card-layout):hover {
+  background-color: var(--zen-hover) !important;
+}
+#threadTree tbody tr:not(.card-layout).selected {
+  background-color: var(--zen-raised) !important;
+  color: var(--zen-text) !important;
+}
+#threadTree tbody tr:not(.card-layout):not([data-properties~="unread"]) {
+  color: var(--zen-muted) !important;
+}
+
+/* Lesebereich: eine Spur dunkler, oben links stark gerundet */
+#messagePane {
+  background-color: var(--zen-bg-deep) !important;
+  border-start-start-radius: 20px !important;
+  overflow: hidden !important;
+}
+#messageBrowser,
+#multiMessageBrowser,
+#webBrowser {
+  background-color: var(--zen-bg-deep) !important;
+}
+
+
+/* Hinweisleisten im Lesebereich: abgerundete, eingerückte Karten statt
+   randloser Streifen */
+notification-message[message-bar-type="infobar"] {
+  margin: 4px 12px 0 !important;
+  border-radius: var(--zen-radius) !important;
+  overflow: hidden !important;
+}
+.notificationbox-stack {
+  background-color: transparent !important;
+}
+#mail-notification-top .notificationbox-stack {
+  padding-block-end: 8px !important;
+}
+
+/* Kalender: Jetzt-Linie in der Fehler-/Signalfarbe des Themes, voll deckend */
+.multiday-grid .timeIndicator {
+  opacity: 1 !important;
+  border-color: var(--zen-danger) !important;
+}
+
+/* Icons in Leisten und Icon-Buttons: 20 px (Menüs, Ordnerbaum, Liste bleiben 16 px).
+   Die Icons sind Vektoren, sie werden dabei scharf gezeichnet. */
+#quick-filter-bar,
+#threadPaneHeaderBar,
+#folderPaneHeaderBar,
+#quick-filter-bar button,
+#threadPaneHeaderBar button,
+#folderPaneHeaderBar button {
+  --icon-size: 20px !important;
+  --folder-pane-icon-size: 20px !important;
+}
+/* Buttons mit Beschriftung behalten 16 px, damit der Text Platz hat */
+#folderPaneHeaderBar #folderPaneWriteMessage,
+#threadPaneHeaderBar #threadPaneQuickFilterButton {
+  --icon-size: 16px !important;
+  --folder-pane-icon-size: 16px !important;
+}
+#header-view-toolbar .toolbarbutton-icon,
+#starMessageButton img {
+  width: 20px !important;
+  height: 20px !important;
+}
+
+/* Inhalts-Tabs (z. B. Web-Seiten, Add-on-Seiten): Thunderbird malt unter der
+   Leiste ein kühles Blaugrau (#23222B) – hier warm wie der Rest */
+.contentTabInstance {
+  background-image: none !important;
+  background-color: var(--zen-bg) !important;
+}
+
+/* ═════════════ Feinschliff Richtung Entwurf ═════════════ */
+
+/* Listen-Kopf: Schnellfilter nur als Icon (wie die anderen Knöpfe),
+   damit der Ordnername (26 px Manrope) Platz hat */
+#threadPaneHeaderBar #threadPaneQuickFilterButton {
+  font-size: 0 !important;
+  width: 34px !important;
+  min-width: 34px !important;
+  height: 34px !important;
+  padding: 0 !important;
+  background-position: center !important;
+  --icon-size: 20px !important;
+}
+#threadPaneHeaderBar #threadPaneQuickFilterButton > * {
+  display: none !important;
+}
+
+/* Karten: Schrift wie im Entwurf (13 px, Zeit 12 px) */
+#threadTree .card-container .sender,
+#threadTree .card-container .thread-card-subject-container {
+  font-size: 13px !important;
+}
+#threadTree .card-container .date {
+  font-size: 12px !important;
+}
+
+
+/* Hell/Dunkel-Schalter der Mail: statt Schiebeschalter ein leiser Icon-Knopf
+   wie die Aktionen oben. Mond = Mail dunkel, Sonne = Mail im Original hell. */
+#darkReaderToggle .dark-reader-toggle {
+  appearance: none !important;
+  position: relative !important;
+  width: 32px !important;
+  height: 32px !important;
+  inline-size: 32px !important;
+  block-size: 32px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: var(--zen-radius) !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  cursor: pointer !important;
+}
+#darkReaderToggle .dark-reader-toggle:hover {
+  background-color: var(--zen-surface) !important;
+}
+#darkReaderToggle .dark-reader-toggle::before {
+  display: none !important;
+}
+#darkReaderToggle .dark-reader-toggle::after,
+#darkReaderToggle .dark-reader-toggle:checked::after {
+  position: absolute !important;
+  inset: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  translate: none !important;
+}
+#darkReaderToggle .dark-reader-toggle::after {
+  content: var(--zen-icon-moon) !important;
+}
+#darkReaderToggle .dark-reader-toggle:checked::after {
+  content: var(--zen-icon-sun) !important;
+}
+/* Ohne Hinweisleiste kein zusätzlicher Abstand unter dem Mail-Kopf */
+#mail-notification-top .notificationbox-stack:not(:has(notification-message)) {
+  padding: 0 !important;
+}
+
+/* ═════════════ Aufbau wie im Entwurf ═════════════ */
+
+/* Obere Leiste: 60 px hoch, Suchfeld 38 px mittig (max. 440 px),
+   rechts „Verfassen“ als Akzentknopf, links der aktuelle Ordner. */
+#unifiedToolbar {
+  padding-block: 0 !important;
+}
+#unifiedToolbarContent {
+  box-sizing: border-box !important;
+  min-block-size: 60px !important;
+  block-size: 60px !important;
+  padding-block: 11px !important;
+  padding-inline: 24px 12px !important;
+  gap: 8px !important;
+  align-items: center !important;
+}
+#unifiedToolbarContent > li.search-bar {
+  flex: 0 1 440px !important;
+  max-inline-size: 440px !important;
+  min-inline-size: 200px !important;
+}
+/* Suchfeld wie im Entwurf: Lupe vorne (15 px, 14 px vom Rand), Fläche
+   auf dem Feld selbst. Thunderbirds eigener Such-Knopf rechts entfällt –
+   Enter sucht wie gewohnt. */
+#unifiedToolbarContent global-search-bar {
+  /* --search-padding gilt im Schatten-DOM auch für die Höhe: klein halten,
+     den Platz für die Lupe schafft der Innenabstand des Felds */
+  --search-padding: 10px !important;
+  --search-buttons-padding: 12px !important;
+  box-sizing: border-box !important;
+  padding-inline-start: 29px !important;
+  --search-button-show: none !important;
+  --button-border-radius: 12px !important;
+  --search-bar-background: transparent !important;
+  --search-bar-focus-background: transparent !important;
+  --search-bar-border-color: transparent !important;
+  --search-bar-color: var(--zen-text) !important;
+  display: block !important;
+  block-size: 38px !important;
+  min-block-size: 38px !important;
+  border-radius: 12px !important;
+  background: var(--zen-icon-search-15) 14px center / 15px no-repeat var(--zen-surface) !important;
+  font-size: 13px !important;
+}
+#unifiedToolbarContent global-search-bar:focus-within {
+  background-color: var(--zen-raised) !important;
+}
+#unifiedToolbarContent global-search-bar [slot="placeholder"] {
+  /* Platzhalter beginnt im Schatten-DOM bei 1ch: bis zum Text nach der Lupe schieben */
+  margin-inline-start: calc(10px - 1ch) !important;
+  color: var(--zen-muted) !important;
+}
+/* Verfassen: 38 px hoch, Rundung 12, Akzentfläche */
+#unifiedToolbarContent .write-message .unified-toolbar-button,
+#unifiedToolbarContent .write-message button {
+  min-block-size: 38px !important;
+  block-size: 38px !important;
+  padding-inline: 16px !important;
+  gap: 8px !important;
+  border: none !important;
+  border-radius: 12px !important;
+  background-color: var(--zen-accent) !important;
+  color: var(--zen-on-accent) !important;
+  fill: var(--zen-on-accent) !important;
+  stroke: var(--zen-on-accent) !important;
+  font-weight: 600 !important;
+  font-size: 13px !important;
+}
+#unifiedToolbarContent .write-message button {
+  --button-border-radius: 12px !important;
+  min-inline-size: 0 !important;
+  box-shadow: none !important;
+}
+#unifiedToolbarContent .write-message .button-icon {
+  inline-size: 15px !important;
+  block-size: 15px !important;
+  margin: 0 !important;
+}
+/* Beschriftung wie im Entwurf: „Schreiben“ */
+#unifiedToolbarContent .write-message .button-label {
+  display: none !important;
+}
+#unifiedToolbarContent .write-message button::after {
+  content: "Schreiben";
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+}
+#unifiedToolbarContent .write-message button:hover {
+  background-color: var(--zen-accent-hover) !important;
+}
+/* Ordner links: Akzentpunkt + Name, ruhig wie eine Brotkrume */
+#unifiedToolbarContent .folder-location button {
+  min-block-size: 38px !important;
+  padding-inline: 4px 10px !important;
+  gap: 8px !important;
+  border: none !important;
+  background-color: transparent !important;
+  color: var(--zen-text-2) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+}
+/* kein Menüpfeil (Thunderbird zeichnet ihn als Hintergrundbild) */
+#unifiedToolbarContent .folder-location button {
+  background-image: none !important;
+}
+#unifiedToolbarContent .folder-location button:hover {
+  background-color: var(--zen-hover) !important;
+}
+#unifiedToolbarContent .folder-location button .button-icon {
+  display: none !important;
+}
+#unifiedToolbarContent .folder-location button::before {
+  content: "" !important;
+  flex: 0 0 8px !important;
+  width: 8px !important;
+  height: 8px !important;
+  border-radius: 50% !important;
+  background-color: var(--zen-accent-ink) !important;
+  opacity: 0.8 !important;
+}
+
+/* Ordner als Icon-Leiste neben der Bereichsleiste.
+   Greift nur, wenn der Ordnerbereich allein „Gruppierte Ordner“ zeigt;
+   mit anderen Ordner-Modi bleibt die normale Ordnerliste.
+   Der Knopf oben in der Leiste (aus der Ergänzung) klappt die volle Liste
+   auf (Unterordner, Konten, Feeds), über der Nachrichtenliste liegend.
+   Ordner wählen, daneben klicken oder Esc klappt sie wieder ein. */
+#paneLayout[zen-rail]:has(#folderTree > li[data-mode="smart"]:only-child) {
+  --folderPaneSplitter-width: 68px !important;
+}
+#paneLayout[zen-rail]:has(#folderTree > li[data-mode="smart"]:only-child) #folderPaneSplitter {
+  pointer-events: none !important;
+}
+#paneLayout[zen-rail]:has(#folderTree > li[data-mode="smart"]:only-child) #folderPane {
+  position: relative !important;
+  z-index: 20 !important;
+  /* max/min statt width: Thunderbirds Teiler setzt die Breite inline fest */
+  inline-size: 68px !important;
+  min-inline-size: 68px !important;
+  max-inline-size: 68px !important;
+  overflow: hidden !important;
+}
+/* aufgeklappt: die Leiste wird zur vollen Ordnerliste (280 px) und schiebt
+   die Nachrichtenliste zur Seite – nichts liegt darüber */
+#paneLayout[zen-rail][zen-folders-open]:has(#folderTree > li[data-mode="smart"]:only-child) {
+  --folderPaneSplitter-width: 280px !important;
+}
+#paneLayout[zen-rail][zen-folders-open]:has(#folderTree > li[data-mode="smart"]:only-child) #folderPane {
+  inline-size: 280px !important;
+  min-inline-size: 280px !important;
+  max-inline-size: 280px !important;
+}
+/* Ordner in einem Konto gewählt (z. B. ein Feed): Konto-Icon hervorheben */
+#paneLayout[zen-rail]:not([zen-folders-open]) #folderPane #folderTree:has(> li[data-mode="smart"]:only-child) li:not(.selected):has(li.selected) > .container {
+  background-color: var(--zen-raised) !important;
+}
+/* eingeklappt: nur Icons, 44 × 44, Rundung 14 */
+#paneLayout[zen-rail]:not([zen-folders-open]) #folderPane #folderTree:has(> li[data-mode="smart"]:only-child) {
+  padding-block: 8px 18px !important;
+}
+#paneLayout[zen-rail]:not([zen-folders-open]) #folderPane #folderTree:has(> li[data-mode="smart"]:only-child) li[is="folder-tree-row"] > ul {
+  display: none !important;
+}
+#paneLayout[zen-rail]:not([zen-folders-open]) #folderPane #folderTree:has(> li[data-mode="smart"]:only-child) li > .container {
+  position: relative !important;
+  justify-content: center !important;
+  inline-size: 44px !important;
+  min-inline-size: 44px !important;
+  block-size: 44px !important;
+  min-height: 44px !important;
+  margin: 0 auto 6px !important;
+  padding: 0 !important;
+  border-radius: 14px !important;
+}
+#paneLayout[zen-rail]:not([zen-folders-open]) #folderPane #folderTree:has(> li[data-mode="smart"]:only-child) li > .container > :not(.icon) {
+  display: none !important;
+}
+#paneLayout[zen-rail]:not([zen-folders-open]) #folderPane #folderTree:has(> li[data-mode="smart"]:only-child) li > .container > .icon {
+  inline-size: 20px !important;
+  block-size: 20px !important;
+  margin: 0 !important;
+}
+/* ungelesen: kleiner Akzentpunkt oben rechts am Icon */
+#paneLayout[zen-rail]:not([zen-folders-open]) #folderPane #folderTree:has(> li[data-mode="smart"]:only-child) li.unread > .container::after {
+  content: "" !important;
+  position: absolute !important;
+  top: 8px !important;
+  inset-inline-end: 8px !important;
+  width: 7px !important;
+  height: 7px !important;
+  border-radius: 50% !important;
+  background-color: var(--zen-accent-ink) !important;
+}
+/* Wie im Entwurf: Posteingang, Entwürfe, Gesendet, Archiv, Papierkorb –
+   Vorlagen, Spam und Postausgang nur in der aufgeklappten Liste */
+#paneLayout[zen-rail]:not([zen-folders-open]) #folderPane #folderTree:has(> li[data-mode="smart"]:only-child) li:is([data-folder-type="templates"], [data-folder-type="junk"], [data-folder-type="outbox"]) {
+  display: none !important;
+}
+/* Trennstrich vor den Konten (Feeds, Postfächer, Lokale Ordner) */
+#paneLayout[zen-rail]:not([zen-folders-open]) #folderPane #folderTree:has(> li[data-mode="smart"]:only-child) > li > ul > li[data-folder-type] + li:not([data-folder-type])::before {
+  content: "" !important;
+  display: block !important;
+  width: 18px !important;
+  height: 1px !important;
+  margin: 4px auto 10px !important;
+  background-color: var(--zen-line) !important;
+}
+/* Kopf der Leiste eingeklappt: nur „Nachrichten abrufen“ */
+#paneLayout[zen-rail]:not([zen-folders-open]) #folderPane:has(#folderTree > li[data-mode="smart"]:only-child) #folderPaneHeaderBar {
+  justify-content: center !important;
+  padding: 8px 0 0 !important;
+}
+#paneLayout[zen-rail]:not([zen-folders-open]) #folderPane:has(#folderTree > li[data-mode="smart"]:only-child) #folderPaneHeaderBar > :not(#folderPaneGetMessages, #folderPaneWriteMessage) {
+  display: none !important;
+}
+
+/* Auf-/Zuklapp-Knopf: nur in der Icon-Leiste */
+#paneLayout[zen-rail]:has(#folderTree > li[data-mode="smart"]:only-child) #zenFolderToggle {
+  display: block !important;
+  appearance: none !important;
+  flex: 0 0 auto !important;
+  inline-size: 44px !important;
+  min-inline-size: 44px !important;
+  max-inline-size: 44px !important;
+  block-size: 44px !important;
+  /* ganz unten, auf Höhe des untersten Knopfs der Bereichsleiste */
+  margin: auto 12px 7px !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 14px !important;
+  background: var(--zen-icon-folders) center / 20px no-repeat transparent !important;
+  cursor: pointer !important;
+}
+#paneLayout[zen-rail]:has(#folderTree > li[data-mode="smart"]:only-child) #zenFolderToggle:hover {
+  background-image: var(--zen-icon-folders-hover) !important;
+  background-color: var(--zen-hover) !important;
+}
+#paneLayout[zen-folders-open] #zenFolderToggle {
+  background-image: var(--zen-icon-folders-open) !important;
+  background-color: var(--zen-raised) !important;
+}
+#paneLayout[zen-folders-open] #zenFolderToggle,
+#paneLayout[zen-folders-open] #folderPane > #folderPaneHeaderBar {
+  position: relative !important;
+}
+/* Liste wie im Entwurf */
+#threadPaneHeaderBar {
+  padding: 14px 26px 18px !important;
+}
+#threadPaneFolderCount,
+#threadPaneSelectedCount {
+  font-size: 12px !important;
+}
+
+/* Karten wie im Entwurf:
+   Zeile 1: Punkt · Absender ··· Stern · Büroklammer · Zeit
+   Zeile 2: Betreff, bündig mit dem Absender.
+   Thunderbirds Spalten werden aufgelöst (display: contents) und die Teile
+   in ein gemeinsames Raster gelegt. ⋮ erscheint beim Drüberfahren an der
+   Stelle der Zeit, die Antwortzahl eines Threads unter der Zeit. */
+#threadTree .card-layout > td {
+  padding: 1px 12px !important;
+}
+#threadTree .card-layout .card-container {
+  display: grid !important;
+  grid-template-columns: 6px minmax(0, 1fr) repeat(8, auto) !important;
+  grid-template-rows: auto auto !important;
+  align-content: center !important;
+  align-items: center !important;
+  column-gap: 0 !important;
+  row-gap: 5px !important;
+  block-size: 100% !important;
+  box-sizing: border-box !important;
+  padding: 0 16px !important;
+  border-radius: 14px !important;
+}
+#threadTree .card-container :is(.thread-card-column, .thread-card-row, .thread-card-dynamic-row, .thread-card-icon-info) {
+  display: contents !important;
+}
+#threadTree .card-container .read-status {
+  grid-area: 1 / 1 !important;
+  inline-size: 6px !important;
+  block-size: 6px !important;
+  min-inline-size: 6px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'/%3E") !important;
+  background-color: transparent !important;
+  visibility: visible !important;
+}
+#threadTree .card-layout[data-properties~="unread"] .card-container .read-status {
+  background-color: var(--zen-accent-ink) !important;
+}
+#threadTree .card-container .account-indicator,
+#threadTree .card-container .sort-header-details:empty {
+  display: none !important;
+}
+#threadTree .card-container .sender {
+  grid-area: 1 / 2 !important;
+  min-inline-size: 0 !important;
+  margin-inline-start: 9px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  line-height: 16px !important;
+}
+#threadTree .card-container thread-card-tags { grid-area: 1 / 3 !important; margin-inline-start: 8px !important; }
+#threadTree .card-container .state.replied { grid-area: 1 / 4 !important; }
+#threadTree .card-container .state.forwarded { grid-area: 1 / 5 !important; }
+#threadTree .card-container .state.redirected { grid-area: 1 / 6 !important; }
+#threadTree .card-container .button-spam { grid-area: 1 / 7 !important; }
+#threadTree .card-container .button-star { grid-area: 1 / 8 !important; }
+#threadTree .card-container .attachment-icon { grid-area: 1 / 9 !important; }
+#threadTree .card-container .date { grid-area: 1 / 10 !important; }
+#threadTree .card-container .tree-button-more { grid-area: 1 / 10 !important; }
+#threadTree .card-container .thread-card-subject-container { grid-area: 2 / 2 / 3 / 11 !important; }
+#threadTree .card-layout.children .card-container .thread-card-subject-container { grid-area: 2 / 2 / 3 / 10 !important; }
+#threadTree .card-container .twisty { grid-area: 2 / 10 !important; }
+
+#threadTree .card-container :is(.state, .button-spam, .button-star, .attachment-icon) {
+  inline-size: 12px !important;
+  block-size: 12px !important;
+  min-inline-size: 12px !important;
+  min-block-size: 12px !important;
+  margin: 0 0 0 9px !important;
+  padding: 0 !important;
+  background-size: 12px !important;
+  background-position: center !important;
+  opacity: 1 !important;
+}
+#threadTree .card-container .date {
+  margin-inline-start: 9px !important;
+  justify-self: end !important;
+  white-space: nowrap !important;
+  line-height: 16px !important;
+}
+/* Stern nur, wenn markiert – beim Drüberfahren zum Markieren */
+#threadTree .card-layout:not([data-properties~="flagged"]):not(:hover) .card-container .button-star {
+  display: none !important;
+}
+/* ⋮ liegt beim Drüberfahren über der Zeit */
+#threadTree .card-container .tree-button-more {
+  justify-self: end !important;
+  inline-size: 24px !important;
+  block-size: 20px !important;
+  min-inline-size: 24px !important;
+  margin: 0 -4px 0 0 !important;
+  padding: 0 !important;
+  border-radius: 6px !important;
+  visibility: hidden !important;
+  opacity: 1 !important;
+}
+#threadTree .card-layout:hover .card-container .tree-button-more,
+#threadTree .card-container .tree-button-more:focus-visible {
+  visibility: visible !important;
+}
+#threadTree .card-layout:hover .card-container .date {
+  visibility: hidden !important;
+}
+#threadTree .card-container .thread-card-subject-container {
+  min-inline-size: 0 !important;
+  margin-inline-start: 9px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  line-height: 16px !important;
+}
+#threadTree .card-container .twisty {
+  justify-self: end !important;
+  margin-inline-start: 9px !important;
+}
+
+/* Icon-Leiste: Ordnername als Tooltip rechts neben dem Icon */
+#paneLayout[zen-rail]:not([zen-folders-open]) #folderTree:has(> li[data-mode="smart"]:only-child):has(li > .container:hover),
+#paneLayout[zen-rail]:not([zen-folders-open]) #folderTree:has(> li[data-mode="smart"]:only-child) ul:has(> li > .container:hover) {
+  overflow: visible !important;
+}
+/* Thunderbird setzt contain: strict auf die Zeile – sonst würde der Tooltip abgeschnitten */
+#paneLayout[zen-rail]:not([zen-folders-open]) #folderTree:has(> li[data-mode="smart"]:only-child) li > .container:hover {
+  contain: none !important;
+}
+#paneLayout[zen-rail]:not([zen-folders-open]) #folderPane:has(#folderTree > li[data-mode="smart"]:only-child):has(#folderTree li > .container:hover) {
+  overflow: visible !important;
+  contain: size layout style !important;
+}
+#paneLayout[zen-rail]:not([zen-folders-open]) #folderPane #folderTree:has(> li[data-mode="smart"]:only-child) li > .container:hover > .name {
+  display: block !important;
+  position: absolute !important;
+  inset-inline-start: calc(100% + 10px) !important;
+  top: 50% !important;
+  translate: 0 -50% !important;
+  z-index: 30 !important;
+  padding: 6px 10px !important;
+  border-radius: 8px !important;
+  background-color: var(--zen-raised) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
+  color: var(--zen-text) !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  line-height: 16px !important;
+  white-space: nowrap !important;
+  pointer-events: none !important;
+}
+
+/* Ordner-Leiste: „Nachrichten abrufen“ als gleicher 44-px-Knopf wie die Ordner */
+#paneLayout[zen-rail]:not([zen-folders-open]) #folderPane:has(#folderTree > li[data-mode="smart"]:only-child) #folderPaneHeaderBar {
+  padding: 8px 0 2px !important;
+  min-block-size: 0 !important;
+}
+#paneLayout[zen-rail]:not([zen-folders-open]) #folderPane:has(#folderTree > li[data-mode="smart"]:only-child) #folderPaneGetMessages {
+  inline-size: 44px !important;
+  min-inline-size: 44px !important;
+  block-size: 44px !important;
+  min-block-size: 44px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 14px !important;
+}
+#paneLayout[zen-rail]:not([zen-folders-open]) #folderPane:has(#folderTree > li[data-mode="smart"]:only-child) #folderPaneGetMessages:hover {
+  background-color: var(--zen-hover) !important;
+}
+/* „Schreiben“ als erster Knopf der Leiste: Akzentfläche, Umschlag mit Plus.
+   Darunter „Nachrichten abrufen“, dann die Ordner – alles im 50-px-Raster. */
+#paneLayout[zen-rail]:not([zen-folders-open]) #folderPane:has(#folderTree > li[data-mode="smart"]:only-child) #folderPaneHeaderBar {
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+#paneLayout[zen-rail]:not([zen-folders-open]) #folderPane:has(#folderTree > li[data-mode="smart"]:only-child) #folderPaneWriteMessage {
+  order: -1 !important;
+  inline-size: 44px !important;
+  min-inline-size: 44px !important;
+  max-inline-size: 44px !important;
+  block-size: 44px !important;
+  min-block-size: 44px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 14px !important;
+  font-size: 0 !important;
+  color: transparent !important;
+  background-position: center !important;
+  background-size: 20px 20px !important;
+  --icon-size: 20px !important;
+}
+#paneLayout[zen-rail]:not([zen-folders-open]) #folderPane:has(#folderTree > li[data-mode="smart"]:only-child) #folderPaneWriteMessage > * {
+  display: none !important;
+}
+#paneLayout[zen-rail]:not([zen-folders-open]) #folderPane #folderTree:has(> li[data-mode="smart"]:only-child) {
+  padding-block-start: 0 !important;
+}
+/* Knopf oben links bei eingeklappter Bereichsleiste: wie die Leisten-Knöpfe,
+   über der Ordner-Leiste zentriert */
+#spacesPinnedButton {
+  --spaces-pinned-button-margin: 12px !important;
+  inline-size: 44px !important;
+  min-inline-size: 44px !important;
+  block-size: 44px !important;
+  min-block-size: 44px !important;
+  padding: 0 !important;
+  margin-inline: 12px 0 !important;
+  border-radius: 14px !important;
+  justify-content: center !important;
+}
+#spacesPinnedButton:hover {
+  background-color: var(--zen-hover) !important;
+}
+#spacesPinnedButton .toolbarbutton-icon {
+  width: 20px !important;
+  height: 20px !important;
+}
+/* Mit mehreren Tabs kommt die Tab-Leiste (43 px) dazu: Bereichsleiste
+   rückt mit, damit ihre Icons weiter neben den Ordner-Icons liegen */
+
+
+/* ═════════════ Adressbuch (about:addressbook) ═════════════ */
+#booksPane,
+#cardsPane {
+  background-color: var(--zen-bg) !important;
+}
+#detailsPane {
+  background-color: var(--zen-bg-deep) !important;
+  border-start-start-radius: 20px !important;
+}
+#booksSplitter,
+#sharedSplitter {
+  border-color: transparent !important;
+  background-color: transparent !important;
+}
+#booksPaneHeaderBar,
+#cardsPaneHeader {
+  border: none !important;
+  background-color: transparent !important;
+}
+#booksPaneHeaderBar {
+  padding: 8px 10px 10px !important;
+  gap: 6px !important;
+}
+#booksPaneCreateContact {
+  min-height: 34px !important;
+  padding-inline: 14px 16px !important;
+  border: none !important;
+  border-radius: 12px !important;
+  background-color: var(--zen-accent) !important;
+  color: var(--zen-on-accent) !important;
+  font-weight: 600 !important;
+}
+#booksPaneCreateContact:hover {
+  background-color: var(--zen-accent-hover) !important;
+}
+#booksPaneHeaderBar .button-flat,
+#cardsPaneHeader .icon-button,
+#booksPaneImport {
+  min-height: 34px !important;
+  min-width: 34px !important;
+  border-radius: 10px !important;
+}
+#books li > .container {
+  min-height: 34px !important;
+  margin-inline: 6px !important;
+  padding-inline: 8px !important;
+  border-radius: 10px !important;
+  background-color: transparent !important;
+  color: var(--zen-text-2) !important;
+  outline: none !important;
+}
+#books li:not(.selected) > .container:hover {
+  background-color: var(--zen-hover) !important;
+}
+#books li.selected > .container {
+  background-color: var(--zen-raised) !important;
+  color: var(--zen-text) !important;
+}
+#cardsPaneHeader {
+  padding: 8px 10px 10px !important;
+  gap: 6px !important;
+}
+#cardsPaneHeader search-bar,
+#searchInput {
+  --search-bar-background: var(--zen-surface) !important;
+  --search-bar-focus-background: var(--zen-raised) !important;
+  --search-bar-border-color: transparent !important;
+  --button-border-radius: 10px !important;
+  min-height: 34px !important;
+}
+#cards tr.card-layout,
+#cards tr.card-layout > td {
+  outline: none !important;
+  border: none !important;
+  background-color: transparent !important;
+}
+#cards tr.card-layout > td {
+  padding: 1px 8px !important;
+}
+#cards .card-container {
+  border: none !important;
+  outline: none !important;
+  border-radius: 14px !important;
+  background-color: transparent !important;
+  padding-inline: 12px !important;
+  gap: 10px !important;
+}
+#cards tr.card-layout:hover .card-container {
+  background-color: var(--zen-hover) !important;
+}
+#cards tr.card-layout.selected .card-container {
+  background-color: var(--zen-hover) !important;
+}
+#cards .ab-card-first-line {
+  color: var(--zen-text) !important;
+  font-weight: 600 !important;
+}
+#cards .ab-card-second-line {
+  color: var(--zen-muted) !important;
+}
+#cardCount {
+  padding: 10px 16px 14px !important;
+  color: var(--zen-muted) !important;
+  font-size: 12px !important;
+  border: none !important;
+}
+contact-avatar {
+  --avatar-background: var(--zen-accent-soft) !important;
+  background-color: var(--zen-accent-soft) !important;
+  color: var(--zen-accent-ink) !important;
+}
+#viewContact :is(#detailsActions, section.details-email-addresses, #detailsBody > section) {
+  border: none !important;
+  border-radius: 14px !important;
+  background-color: var(--zen-surface) !important;
+}
+#viewContactName {
+  font-family: var(--zen-font-head) !important;
+  font-size: 26px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.02em !important;
+  color: var(--zen-text) !important;
+}
+#viewPrimaryEmail {
+  color: var(--zen-muted) !important;
+}
+#editButton {
+  border-radius: 10px !important;
+}
+
+/* ═════════════ Kalender, Aufgaben: Seitenleiste und Listen ═════════════ */
+/* „Neuer Termin“ / „Neue Aufgabe“ wie „Schreiben“ */
+:is(#sidePanelNewEvent, #sidePanelNewTask) {
+  min-height: 34px !important;
+  padding-inline: 34px 16px !important;
+  background-position: 12px 50% !important;
+  border: none !important;
+  border-radius: 12px !important;
+  background-color: var(--zen-accent) !important;
+  color: var(--zen-on-accent) !important;
+  font-weight: 600 !important;
+}
+:is(#sidePanelNewEvent, #sidePanelNewTask):disabled {
+  opacity: 0.45 !important;
+}
+:is(#sidePanelNewEvent, #sidePanelNewTask):not(:disabled):hover {
+  background-color: var(--zen-accent-hover) !important;
+}
+/* Kopfzeilen von Tabellen (Terminliste, Aufgaben): ruhig, ohne Linien */
+tree-view table thead th,
+#unifinder-search-results-tree thead th,
+#calendar-task-tree thead th,
+treecols > treecol {
+  border: none !important;
+  background-color: transparent !important;
+  color: var(--zen-muted) !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  box-shadow: none !important;
+}
+tree-view table thead,
+#unifinder-search-results-tree thead {
+  background-color: var(--zen-bg) !important;
+  border-bottom: 1px solid var(--zen-line) !important;
+}
+#unifinder-searchBox,
+#task-addition-box {
+  border: none !important;
+  background-color: transparent !important;
+  padding: 6px 10px !important;
+  gap: 6px !important;
+}
+
+/* ═════════════ Chat ═════════════ */
+#chat-toolbar,
+#chat-view-toolbox,
+#chatTabPanel toolbar {
+  background-color: var(--zen-bg) !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 6px 10px !important;
+}
+#chatTabPanel toolbarbutton {
+  border-radius: 10px !important;
+  padding: 4px 10px !important;
+}
+#chatTabPanel toolbarbutton:hover {
+  background-color: var(--zen-hover) !important;
+}
+#noConvScreen h1,
+#noConvBox .conv-heading,
+#noConvTitle {
+  font-family: var(--zen-font-head) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.02em !important;
+  color: var(--zen-text) !important;
+}
+
+/* Mail-Kopf: kein Adressbuch-Symbol hinter Absender und Empfängern –
+   die Namen selbst sind anklickbar (Menü mit „Zum Adressbuch hinzufügen“) */
+.recipient-address-book-button {
+  display: none !important;
+}
+
+/* ═════════════ Prüfung: Feinschliff über alle Seiten ═════════════ */
+
+/* Schlanke Rollbalken überall */
+:root {
+  scrollbar-width: thin;
+  scrollbar-color: #3A3833 transparent;
+}
+
+/* Checkbox/Radio: Rand ruhend besser sichtbar */
+input[type="checkbox"]:not(.toggle-checkbox),
+checkbox > .checkbox-check,
+input[type="radio"],
+radio > .radio-check {
+  border-color: #706C65 !important;
+}
+input[type="checkbox"]:not(.toggle-checkbox):checked,
+input[type="checkbox"]:not(.toggle-checkbox):indeterminate,
+checkbox[checked] > .checkbox-check {
+  border-color: transparent !important;
+}
+input[type="radio"]:checked,
+radio[selected] > .radio-check {
+  border-color: var(--zen-accent) !important;
+}
+
+/* Primäre Knöpfe (Neuer Kontakt, Konto hinzufügen, Neuer Termin …):
+   einheitlich 36 px, Rundung 12, Icon mit Abstand zum Text */
+.button-primary {
+  min-height: 36px !important;
+  padding-inline: 16px !important;
+  border: none !important;
+  border-radius: 12px !important;
+  background-color: var(--zen-accent) !important;
+  color: var(--zen-on-accent) !important;
+  font-weight: 600 !important;
+}
+.button-primary.icon-button {
+  padding-inline: 36px 16px !important;
+  background-position: 14px 50% !important;
+}
+.button-primary:not(:disabled, [disabled]):hover {
+  background-color: var(--zen-accent-hover) !important;
+}
+.button-primary:is(:disabled, [disabled]) {
+  opacity: 1 !important;
+  background-color: var(--zen-surface) !important;
+  color: var(--zen-muted) !important;
+}
+
+/* Listenkopf: Anzahl gedämpft wie im Entwurf */
+#threadPaneFolderCount,
+#threadPaneSelectedCount {
+  color: var(--zen-muted) !important;
+}
+
+/* Tabs: links gepackt, nicht über die ganze Breite verteilt */
+#tabmail-tabs .tabmail-tab {
+  flex: 0 1 200px !important;
+  max-width: 200px !important;
+  min-width: 110px !important;
+}
+
+/* Schnellfilter: Knöpfe gerundet wie der Rest (keine Kreise/Pillen) */
+#quick-filter-bar button,
+#quick-filter-bar .button {
+  border-radius: 10px !important;
+}
+
+/* Menüs: Häkchen/Auswahl in der Akzentfarbe */
+:root menupopup > menuitem:is([checked="true"]) > .menu-iconic-left,
+:root menupopup > menuitem:is([checked="true"]) > .menu-icon {
+  fill: var(--zen-accent-ink) !important;
+  color: var(--zen-accent-ink) !important;
+}
+
+/* Kalender: heutiger Tag ohne seitliche Akzentlinien */
+:root {
+  --viewHighlightBorderColor: transparent !important;
+}
+.calendar-enable-button {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  border-radius: 8px !important;
+  padding: 2px 10px !important;
+}
+/* Terminliste über der Wochenansicht: Kopfzeile ruhig, Großbuchstaben */
+#unifinder-search-results-tree thead th,
+#calendar-task-tree thead th {
+  text-transform: uppercase !important;
+  letter-spacing: 0.06em !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+}
+
+/* Chat: leerer Zustand zentriert, Überschrift in Manrope */
+#noConvBox {
+  max-width: 460px !important;
+  text-align: center !important;
+}
+#noConvBox > image,
+#noConvBox > img,
+#noConvBox::before {
+  display: none !important;
+}
+#noConvScreen .im-placeholder-innerbox {
+  align-items: center !important;
+  text-align: center !important;
+  gap: 8px !important;
+}
+#noConvScreen .im-placeholder-title {
+  font-family: var(--zen-font-head) !important;
+  font-size: 22px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.02em !important;
+  color: var(--zen-text) !important;
+  margin: 0 !important;
+}
+#noConvScreen .im-placeholder-desc {
+  font-size: 14px !important;
+  line-height: 1.6 !important;
+  color: var(--zen-muted) !important;
+  margin: 0 !important;
+}
+#noConvScreen button {
+  margin-top: 16px !important;
+  min-height: 36px !important;
+  padding-inline: 16px !important;
+  border: none !important;
+  border-radius: 12px !important;
+  background-color: var(--zen-accent) !important;
+  color: var(--zen-on-accent) !important;
+  font-weight: 600 !important;
+  align-self: center !important;
+}
+#chatTabPanel toolbarbutton[disabled] {
+  opacity: 0.45 !important;
+}
+
+/* Kontoübersicht: eine ruhige Fläche, kein Wasserzeichen */
+#accountCentral {
+  background-image: none !important;
+}
+
+/* Bereichsleiste auf der Suchfeld-Fläche: Hover und aktiv eine Stufe heller */
+#spacesToolbar .spaces-toolbar-button:hover,
+#spacesPinnedButton:hover {
+  background-color: var(--zen-raised) !important;
+}
+#spacesToolbar .spaces-toolbar-button.current {
+  background-color: var(--zen-line) !important;
+}
+
+
+/* Menüs: Haken/Auswahlpunkt rechts statt in einer eigenen Spalte links.
+   Sonst rücken Checkbox-Einträge ein, normale Einträge aber nicht. */
+:root menupopup > menuitem:is([type="checkbox"], [type="radio"]) > .menu-icon {
+  order: 10 !important;
+  margin-inline: 12px 0 !important;
+  width: 16px !important;
+  height: 16px !important;
+}
+:root menupopup > menuitem:is([type="checkbox"], [type="radio"]):not([checked="true"]) > .menu-icon {
+  visibility: hidden !important;
+}
+:root menupopup > menuitem:is([type="checkbox"], [type="radio"]) > :is(.menu-text, .menu-highlightable-text) {
+  margin-inline-start: 0 !important;
+}
+
+/* Menüs, zweite Runde */
+/* Hover deutlicher: eine Stufe über der Menüfläche */
+:root menupopup > :is(menu, menuitem):not([disabled])[_moz-menuactive] {
+  background-color: #2F2E2A !important;
+}
+/* Keine unterstrichenen Zugriffstasten (Windows-Einstellung) – wirkt unruhig */
+:root menupopup :is(.menu-text, .menu-highlightable-text, label) .accesskey,
+:root menupopup span.accesskey {
+  text-decoration: none !important;
+}
+/* Untermenü-Pfeil ruhig und mit Abstand */
+:root menupopup > menu > .menu-right {
+  margin-inline-start: 16px !important;
+  opacity: 0.6 !important;
+}
+:root menupopup > menu[_moz-menuactive] > .menu-right {
+  opacity: 1 !important;
+}
+/* Ordner-Tooltip ausblenden, solange ein Kontextmenü offen ist */
+body:has(#folderPaneContext[open="true"]) #paneLayout[zen-rail]:not([zen-folders-open]) #folderPane #folderTree li > .container > .name {
+  display: none !important;
+}
+
+/* Menüs im Stil der Leisten-Tooltips: angehobene Fläche, 8 px Radius,
+   weicher Schatten, kein Rahmen (der Rahmen ergab unsaubere Ecken) */
+:root menupopup {
+  --panel-background: var(--zen-raised) !important;
+  --panel-background-color: var(--zen-raised) !important;
+  --panel-border-color: transparent !important;
+  --panel-border-radius: 8px !important;
+  --panel-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
+  --panel-padding: 4px 0 !important;
+}
+:root menupopup > :is(menu, menuitem) {
+  margin-inline: 4px !important;
+  border-radius: 6px !important;
+  color: var(--zen-text) !important;
+}
+:root menupopup > :is(menu, menuitem):not([disabled])[_moz-menuactive] {
+  background-color: #34332F !important;
+}
+:root menupopup > menuseparator {
+  margin: 4px 10px !important;
+  border-top-color: #36352F !important;
+}
+
+/* Globale Navigationsleiste: gleiche Tooltips wie die Ordner-Leiste */
+#spacesToolbar {
+  z-index: 50 !important;
+  overflow: visible !important;
+}
+#spacesToolbar .spaces-toolbar-container {
+  overflow: visible !important;
+}
+#spacesToolbar button[title]:hover::after {
+  content: attr(title);
+  position: absolute;
+  inset-inline-start: calc(100% + 10px);
+  top: 50%;
+  translate: 0 -50%;
+  z-index: 60;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background-color: var(--zen-raised);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  color: var(--zen-text);
+  font: 500 12px/16px var(--zen-font-text);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ═════════════ Schreiben im Vorschaubereich (Ergänzung) ═════════════
+   Das echte Schreibfenster läuft als Rahmen im Vorschaubereich. */
+#messagePane[zen-composing] > :not(#zenComposer) {
+  display: none !important;
+}
+#zenComposer {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border: none;
+  background: var(--zen-bg-deep);
+}
+/* Im Rahmen: keine Menüleiste (Menüs über ⋯ bzw. Alt) */
+:root[zen-embedded] #compose-toolbar-menubar2:not([inactive="false"]) {
+  display: none !important;
+}
+
+
+/* ═════════════ Verfassen (Design-Review) ═════════════ */
+/* — 2.1 zen.css – Fläche, Spalte, Typo-Basis (Punkte 2, 3) — */
+/* ═════════════ Verfassen ═════════════ */
+#msgcomposeWindow {
+  --zc-col: 696px;              /* 640 Text + 2 × 28 Rand, wie reader.css */
+  --zc-pad: 28px;
+  --zc-hair: color-mix(in srgb, var(--zen-line) 75%, var(--zen-bg-deep)); /* ≈ Mockup #24231F */
+  font: 13px/1.4 var(--zen-font-text) !important;
+  color: var(--zen-text) !important;
+}
+#msgcomposeWindow :is(#compose-toolbox, #composeToolbar2, #composeContentBox,
+  #MsgHeadersToolbar, #FormatToolbox, #FormatToolbar, #messageArea, #attachmentArea,
+  #attachmentArea > summary, #attachmentBucket, #compose-notification-bottom) {
+  background: var(--zen-bg-deep) !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--zen-text) !important;
+}
+#msgcomposeWindow #composeContentBox { margin-inline: 0 !important; padding-inline: 0 !important; }
+/* Eingebettet: runde Ecke wie der Reader */
+#msgcomposeWindow[zen-embedded] body,
+#msgcomposeWindow[zen-embedded] #compose-toolbox { background: var(--zen-bg-deep) !important; }
+#msgcomposeWindow[zen-embedded] { border-start-start-radius: 20px; overflow: clip; }
+/* Kopf und Formatleiste in die Leserspalte */
+#msgcomposeWindow :is(#MsgHeadersToolbar, #FormatToolbox) {
+  justify-self: center !important;
+  inline-size: min(100%, var(--zc-col)) !important;
+  box-sizing: border-box !important;
+  padding-inline: var(--zc-pad) !important;
+}
+#msgcomposeWindow #headersSplitter {
+  background: transparent !important; border: none !important; min-block-size: 4px !important;
+}
+
+/* — 2.2 zen.css – Werkzeugleiste (Punkte 4, 12, 15) — */
+#msgcomposeWindow #composeToolbar2 {
+  min-block-size: 56px !important;
+  padding: 9px 16px 9px var(--zc-pad) !important;
+  gap: 2px !important;
+  align-items: center !important;
+}
+#msgcomposeWindow #composeToolbar2 toolbarseparator { display: none !important; }
+/* Reihenfolge: [Titel] ── spring ── Anhang · Speichern · Rechtschr. · Schloss · Kontakte | Senden ✕ */
+#msgcomposeWindow #composeToolbar2 > toolbarspring { order: 1 !important; }
+#msgcomposeWindow #button-attach              { order: 2 !important; }
+#msgcomposeWindow #button-save                { order: 3 !important; }
+#msgcomposeWindow #spellingButton             { order: 4 !important; }
+#msgcomposeWindow :is(#button-encryption, #button-encryption-options, #button-signing) { order: 5 !important; }
+#msgcomposeWindow #button-contacts            { order: 6 !important; }
+#msgcomposeWindow #button-send                { order: 99 !important; }
+#msgcomposeWindow #zenDockClose               { order: 100 !important; }
+
+/* Ghost-Knopf 38 px, Radius 12 */
+#msgcomposeWindow #composeToolbar2 toolbarbutton {
+  appearance: none !important;
+  min-inline-size: 38px !important;
+  min-block-size: 38px !important;
+  margin: 0 !important;
+  padding: 0 11px !important;
+  border: none !important;
+  border-radius: 12px !important;
+  background: transparent !important;
+  color: var(--zen-text-2) !important;
+  fill: currentColor !important;
+  box-shadow: none !important;
+  transition: background-color .2s, color .2s !important;
+}
+#msgcomposeWindow #composeToolbar2 .toolbarbutton-icon {
+  inline-size: 16px !important; block-size: 16px !important; margin: 0 !important;
+}
+/* Nur Icons (Tooltips bleiben); Senden behält die Beschriftung */
+#msgcomposeWindow #composeToolbar2 toolbarbutton:not(#button-send) .toolbarbutton-text { display: none !important; }
+#msgcomposeWindow #composeToolbar2 toolbarbutton:not([disabled]):hover {
+  background: var(--zen-raised) !important; color: var(--zen-text) !important;
+}
+#msgcomposeWindow #composeToolbar2 toolbarbutton:not([disabled]):is(:hover:active, [open="true"]) {
+  background: var(--zen-line) !important; color: var(--zen-text) !important;
+}
+#msgcomposeWindow #composeToolbar2 toolbarbutton:is([checked="true"], [checked]):not(#button-send) {
+  background: var(--zen-accent-soft) !important; color: var(--zen-accent-ink) !important;
+}
+#msgcomposeWindow #composeToolbar2 toolbarbutton:focus-visible {
+  outline: 2px solid var(--zen-accent-ink) !important; outline-offset: 1px !important;
+}
+#msgcomposeWindow #composeToolbar2 toolbarbutton[disabled] {
+  opacity: .38 !important; background: transparent !important;
+}
+
+/* Geteilte Knöpfe (Anhängen, Speichern, Rechtschr.): eine 38-px-Gruppe, Radius 12,
+   Hälften mit 12/4 – gehoverte Hälfte eine Stufe heller */
+#msgcomposeWindow #composeToolbar2 toolbarbutton[is="toolbarbutton-menu-button"] {
+  padding: 0 !important; gap: 0 !important;
+}
+#msgcomposeWindow #composeToolbar2 .toolbarbutton-menubutton-button {
+  appearance: none !important;
+  min-block-size: 38px !important;
+  padding: 0 6px 0 11px !important;
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 12px 4px 4px 12px !important;
+  background: transparent !important;
+}
+#msgcomposeWindow #composeToolbar2 :is(dropmarker, .toolbarbutton-menubutton-dropmarker) {
+  appearance: none !important;
+  inline-size: 20px !important;
+  min-block-size: 38px !important;
+  padding: 0 4px 0 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 4px 12px 12px 4px !important;
+  background: transparent !important;
+  color: var(--zen-muted) !important;
+  opacity: 1 !important;
+}
+#msgcomposeWindow #composeToolbar2 :is(dropmarker, .toolbarbutton-menubutton-dropmarker)::before,
+#msgcomposeWindow #composeToolbar2 :is(dropmarker, .toolbarbutton-menubutton-dropmarker)::after {
+  display: none !important; border: none !important;
+}
+#msgcomposeWindow #composeToolbar2 :is(dropmarker, .toolbarbutton-menubutton-dropmarker) .dropmarker-icon,
+#msgcomposeWindow #composeToolbar2 :is(dropmarker, .toolbarbutton-menubutton-dropmarker) > image {
+  inline-size: 12px !important; block-size: 12px !important;
+}
+#msgcomposeWindow #composeToolbar2 :is(.toolbarbutton-menubutton-button, .toolbarbutton-menubutton-dropmarker, dropmarker):hover {
+  background: var(--zen-line) !important; color: var(--zen-text) !important;
+}
+#msgcomposeWindow #composeToolbar2 toolbarbutton[is="toolbarbutton-menu-button"][open="true"] :is(.toolbarbutton-menubutton-dropmarker, dropmarker) {
+  background: var(--zen-line) !important; color: var(--zen-text) !important;
+}
+
+/* Senden: Primärknopf, Abstand zur Werkzeuggruppe */
+#msgcomposeWindow #composeToolbar2 #button-send {
+  margin-inline-start: 12px !important;
+  padding: 0 16px 0 14px !important;
+  gap: 8px !important;
+  background: var(--zen-accent) !important;
+  color: var(--zen-on-accent) !important;
+  fill: var(--zen-on-accent) !important;
+  font-weight: 600 !important;
+  opacity: 1 !important;
+}
+#msgcomposeWindow #composeToolbar2 #button-send .toolbarbutton-text {
+  display: block !important; margin: 0 !important; padding: 0 !important; font-size: 13px !important;
+}
+#msgcomposeWindow #composeToolbar2 #button-send:not([disabled]):hover {
+  background: var(--zen-accent-hover) !important; color: var(--zen-on-accent) !important;
+}
+#msgcomposeWindow #composeToolbar2 #button-send:not([disabled]):hover:active {
+  background: color-mix(in srgb, var(--zen-accent) 86%, black) !important;
+}
+#msgcomposeWindow #composeToolbar2 #button-send:focus-visible {
+  outline: 2px solid var(--zen-accent-ink) !important; outline-offset: 2px !important;
+}
+#msgcomposeWindow #composeToolbar2 #button-send[disabled] {
+  background: var(--zen-surface) !important;   /* Mockup #24231F */
+  color: var(--zen-muted) !important;
+  fill: var(--zen-muted) !important;
+  opacity: 1 !important;
+}
+
+/* Schließen ✕: Ghost-Knopf, Radius 12, gleicher Rand wie links (16) */
+#msgcomposeWindow #zenDockClose {
+  inline-size: 38px !important; block-size: 38px !important;
+  margin-inline-start: 4px !important;
+  padding: 0 !important;
+  justify-content: center !important;
+  color: var(--zen-muted) !important;
+}
+#msgcomposeWindow #zenDockClose > .toolbarbutton-text { display: none !important; }
+#msgcomposeWindow #zenDockClose:hover { background: var(--zen-raised) !important; color: var(--zen-text) !important; }
+#msgcomposeWindow #zenDockClose:hover:active { background: var(--zen-line) !important; }
+
+/* Titel (von JS eingefügt, §3.3) */
+#msgcomposeWindow #zenComposeTitle {
+  order: 0;
+  margin: 0 !important;
+  font: 600 16px/1 var(--zen-font-head) !important;
+  letter-spacing: -0.01em;
+  color: var(--zen-text) !important;
+  white-space: nowrap;
+}
+#msgcomposeWindow[zen-embedded] #compose-toolbar-menubar2:not([inactive="false"]) { display: none !important; }
+
+/* — 2.3 zen.css – Kopfzeilen: Raster, Labels, Absender, Cc/Bcc (Punkte 3, 8, 9, 13) — */
+#msgcomposeWindow #MsgHeadersToolbar {
+  grid-template-columns: 0 56px minmax(0, 1fr) !important;
+  column-gap: 0 !important;
+  padding-block: 0 4px !important;
+}
+#msgcomposeWindow #recipientsContainer { row-gap: 0 !important; padding-block: 0 !important; }
+/* ✕ zum Entfernen von Cc/Bcc hängt links in den Rand */
+#msgcomposeWindow .aw-firstColBox {
+  inline-size: 0 !important; padding: 0 !important; overflow: visible !important;
+  position: relative !important;
+}
+#msgcomposeWindow .aw-firstColBox .remove-field-button {
+  position: absolute !important; inset-inline-end: 4px; inset-block-start: 12px;
+  inline-size: 20px; block-size: 20px; padding: 2px !important;
+  border-radius: 6px !important; color: var(--zen-muted) !important;
+}
+#msgcomposeWindow .aw-firstColBox .remove-field-button:hover { background: var(--zen-raised) !important; color: var(--zen-text) !important; }
+
+/* Zeilen: 44 px, Haarlinie #24231F nur in der Spalte */
+#msgcomposeWindow :is(#top-gradient-box, .address-row:not(.hidden), #subject-box) {
+  min-block-size: 44px !important;
+  margin: 0 !important;
+  border-block-end: 1px solid var(--zc-hair) !important;
+  align-items: start !important;
+}
+#msgcomposeWindow :is(#top-gradient-box, #subject-box) { align-items: center !important; }
+#msgcomposeWindow :is(.address-row, #subject-box):focus-within {
+  border-block-end-color: color-mix(in srgb, var(--zen-accent-ink) 55%, transparent) !important;
+}
+
+/* Labels: linksbündig, 13/400 muted, ohne Unterstreichung */
+#msgcomposeWindow :is(#identityLabel-box, #subjectLabel-box, .address-label-container) {
+  justify-content: flex-start !important;
+  max-inline-size: none !important;
+  margin: 0 !important;
+}
+#msgcomposeWindow .address-label-container { align-self: start !important; padding-block-start: 12px !important; }
+#msgcomposeWindow :is(#identityLabel, #subjectLabel, .address-label-container label) {
+  margin: 0 !important;
+  text-align: start !important;
+  font: 400 13px/20px var(--zen-font-text) !important;
+  color: var(--zen-muted) !important;
+  text-decoration: none !important;
+}
+#msgcomposeWindow :is(.address-row, #subject-box):focus-within :is(label) { color: var(--zen-text-2) !important; }
+
+/* Felder ohne Kasten, Text 14 px */
+#msgcomposeWindow :is(.address-container, #msgSubjectContainer) {
+  margin: 0 !important; padding-block: 9px !important; padding-inline: 14px 0 !important;
+  border: none !important; border-radius: 0 !important; outline: none !important;
+  background: transparent !important; box-shadow: none !important;
+  gap: 4px !important; row-gap: 4px !important;
+}
+#msgcomposeWindow #msgSubjectContainer { padding-block: 0 !important; }
+#msgcomposeWindow :is(.address-input, #msgSubject) {
+  margin: 0 !important; padding: 0 !important; min-block-size: 26px !important;
+  border: none !important; outline: none !important; background: transparent !important; box-shadow: none !important;
+  font: 400 14px/26px var(--zen-font-text) !important;
+  color: var(--zen-text) !important;
+  caret-color: var(--zen-accent-ink) !important;
+}
+#msgcomposeWindow :is(.address-input, #msgSubject)::placeholder { color: #6E6A64 !important; opacity: 1 !important; }
+
+/* Absender: Ghost-Menüliste, Radius 10, optisch bündig (−10 px), ohne kursive Doppeladresse */
+#msgcomposeWindow #identity-container { padding-inline-start: 14px !important; gap: 8px !important; align-items: center !important; }
+#msgcomposeWindow #msgIdentity {
+  min-block-size: 32px !important;
+  margin: 0 0 0 -10px !important;
+  padding: 0 8px 0 10px !important;
+  border: none !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  outline: none !important;
+  font: 400 14px var(--zen-font-text) !important;
+  color: var(--zen-text) !important;
+  transition: background-color .2s !important;
+}
+#msgcomposeWindow #msgIdentity :is(.menu-description),
+#msgcomposeWindow #msgIdentity::part(description) { display: none !important; }
+#msgcomposeWindow #msgIdentity::part(dropmarker) { color: var(--zen-muted) !important; }
+#msgcomposeWindow #msgIdentity:not([disabled]):hover { background: var(--zen-raised) !important; }
+#msgcomposeWindow #msgIdentity:is([open="true"], :focus-within, [focused="true"]) {
+  background: var(--zen-raised) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--zen-accent-ink) 55%, transparent) !important;
+  outline: none !important;
+}
+#msgcomposeWindow #msgIdentity[disabled] { opacity: .38 !important; }
+
+/* Cc / Bcc / »: kompakt rechts in der Absenderzeile, Radius 8 */
+#msgcomposeWindow #extraAddressRowsArea { margin-inline-start: auto !important; gap: 2px !important; }
+#msgcomposeWindow #extraAddressRowsArea::before { display: none !important; }
+#msgcomposeWindow #extraAddressRowsArea :is(.recipient-button, #extraAddressRowsMenuButton) {
+  appearance: none !important;
+  min-block-size: 28px !important; min-inline-size: 28px !important;
+  padding: 0 9px !important; margin: 0 !important;
+  border: none !important; border-radius: 8px !important;
+  background: transparent !important;
+  font: 500 12px var(--zen-font-text) !important;
+  color: var(--zen-muted) !important;
+  transition: background-color .2s, color .2s !important;
+}
+/* „Kopie (CC)“ → „Cc“, „Blindkopie (BCC)“ → „Bcc“ (Name bleibt für Screenreader) */
+#msgcomposeWindow #addr_ccShowAddressRowButton,
+#msgcomposeWindow #addr_bccShowAddressRowButton { font-size: 0 !important; }
+#msgcomposeWindow #addr_ccShowAddressRowButton::after  { content: "Cc";  font-size: 12px; }
+#msgcomposeWindow #addr_bccShowAddressRowButton::after { content: "Bcc"; font-size: 12px; }
+#msgcomposeWindow #extraAddressRowsMenuButton { padding: 0 !important; }
+#msgcomposeWindow #extraAddressRowsMenuButton .overflow-icon { inline-size: 14px; block-size: 14px; -moz-context-properties: fill, stroke; fill: currentColor; stroke: currentColor; }
+#msgcomposeWindow #extraAddressRowsArea :is(.recipient-button, #extraAddressRowsMenuButton):not([disabled]):hover {
+  background: var(--zen-raised) !important; color: var(--zen-text) !important;
+}
+#msgcomposeWindow #extraAddressRowsArea :is(.recipient-button, #extraAddressRowsMenuButton):hover:active,
+#msgcomposeWindow #extraAddressRowsMenuButton[aria-expanded="true"] {
+  background: var(--zen-line) !important; color: var(--zen-text) !important;
+}
+#msgcomposeWindow #extraAddressRowsArea :is(.recipient-button, #extraAddressRowsMenuButton):focus-visible {
+  outline: 2px solid var(--zen-accent-ink) !important; outline-offset: 1px !important;
+}
+#msgcomposeWindow #extraAddressRowsArea [disabled] { opacity: .38 !important; }
+
+/* — 2.4 zen.css – Betreff als Überschrift (Punkt 11) — */
+#msgcomposeWindow #subject-box { min-block-size: 52px !important; }
+#msgcomposeWindow #msgSubject {
+  font: 600 17px/28px var(--zen-font-head) !important;
+  letter-spacing: -0.01em !important;
+  color: var(--zen-text) !important;
+}
+#msgcomposeWindow #msgSubject::placeholder { font-weight: 500 !important; color: #6E6A64 !important; }
+#msgcomposeWindow #msgSubject.with-icon { padding-inline-start: 22px !important; }
+#msgcomposeWindow #msgEncryptedSubjectIcon { inset-inline-start: 14px !important; inset-block-start: 50% !important; translate: 0 -50%; }
+
+/* — 2.5 zen.css – Empfänger-Pills, alle Zustände (Punkt 10) — */
+#msgcomposeWindow .address-pill {
+  min-block-size: 26px !important;
+  margin: 0 !important;
+  padding: 0 10px !important;
+  gap: 6px !important;
+  border-radius: 8px !important;
+  background-color: var(--zen-raised) !important;
+  color: var(--zen-text) !important;
+  font: 400 13px var(--zen-font-text) !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  transition: background-color .2s, box-shadow .2s !important;
+}
+#msgcomposeWindow .address-pill:first-child { margin-inline-start: 0 !important; }
+#msgcomposeWindow .address-pill::before { display: none !important; }      /* TB-Seitenbalken */
+#msgcomposeWindow .address-pill:hover:not(.editing) { background-color: var(--zen-line) !important; box-shadow: none !important; }
+#msgcomposeWindow .address-pill:focus-visible:not(.editing) {
+  outline: 2px solid var(--zen-accent-ink) !important; outline-offset: 1px !important;
+}
+#msgcomposeWindow .address-pill[selected]:not(.editing) {
+  background-color: color-mix(in srgb, var(--zen-accent) 22%, var(--zen-raised)) !important;
+  color: var(--zen-text) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--zen-accent-ink) 50%, transparent) !important;
+}
+#msgcomposeWindow .address-pill.editing {
+  background: transparent !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--zen-accent-ink) 60%, transparent) !important;
+}
+#msgcomposeWindow .address-pill.invalid-address:not(.editing) {
+  background-color: var(--zen-danger-soft) !important;
+  color: var(--zen-danger) !important;
+  fill: var(--zen-danger) !important;
+  padding-inline-end: 24px !important;
+  background-position: calc(100% - 8px) center !important;
+}
+#msgcomposeWindow .address-pill.key-issue:not(.editing) {
+  background-color: var(--zen-warning-soft) !important;
+  color: var(--zen-warning) !important;
+  fill: var(--zen-warning) !important;
+  padding-inline-end: 24px !important;
+  background-position: calc(100% - 8px) center !important;
+}
+#msgcomposeWindow .address-pill:is(.invalid-address, .key-issue):hover:not(.editing) {
+  background-color: color-mix(in srgb, currentColor 24%, var(--zen-surface)) !important;
+}
+#msgcomposeWindow .address-pill:is(.invalid-address, .key-issue)[selected]:not(.editing) {
+  box-shadow: inset 0 0 0 1px currentColor !important;
+}
+
+/* — 2.6 zen.css – Formatleiste als ruhige Segmentleiste (Punkte 6, 7) — */
+#msgcomposeWindow #FormatToolbox { padding-block: 10px 6px !important; }
+#msgcomposeWindow #FormatToolbar {
+  min-block-size: 0 !important;
+  inline-size: fit-content !important;
+  max-inline-size: 100% !important;
+  padding: 3px !important;
+  gap: 2px !important;
+  border: none !important;
+  border-radius: 10px !important;
+  background: var(--zen-bg) !important;      /* eine Stufe über der tiefen Fläche */
+  align-items: center !important;
+  flex-wrap: wrap !important;
+}
+#msgcomposeWindow #FormatToolbar > spacer { display: none !important; }
+#msgcomposeWindow #FormatToolbar toolbarbutton {
+  appearance: none !important;
+  min-inline-size: 30px !important; min-block-size: 28px !important;
+  padding: 0 !important; margin: 0 !important;
+  border: none !important; border-radius: 8px !important;
+  background: transparent !important;
+  color: var(--zen-text-2) !important;
+  fill: currentColor !important;
+  justify-content: center !important;
+  transition: background-color .2s, color .2s !important;
+}
+#msgcomposeWindow #FormatToolbar .toolbarbutton-icon { inline-size: 16px !important; block-size: 16px !important; }
+#msgcomposeWindow #FormatToolbar :is(dropmarker, .toolbarbutton-menu-dropmarker) { display: none !important; }
+#msgcomposeWindow #FormatToolbar toolbarbutton:not([disabled]):hover { background: var(--zen-raised) !important; color: var(--zen-text) !important; }
+#msgcomposeWindow #FormatToolbar toolbarbutton:not([disabled]):hover:active,
+#msgcomposeWindow #FormatToolbar toolbarbutton[open="true"] { background: var(--zen-line) !important; color: var(--zen-text) !important; }
+#msgcomposeWindow #FormatToolbar toolbarbutton:is([checked="true"], [state="true"]) {
+  background: var(--zen-accent-soft) !important; color: var(--zen-accent-ink) !important;
+}
+#msgcomposeWindow #FormatToolbar :is(toolbarbutton, menulist):focus-visible {
+  outline: 2px solid var(--zen-accent-ink) !important; outline-offset: -1px !important;
+}
+#msgcomposeWindow #FormatToolbar [disabled] { opacity: .38 !important; }
+#msgcomposeWindow #FormatToolbar toolbarseparator {
+  appearance: none !important;
+  inline-size: 1px !important; min-inline-size: 1px !important; block-size: 16px !important;
+  margin: 0 5px !important; padding: 0 !important;
+  border: none !important;
+  background: var(--zen-line) !important;
+}
+/* Menülisten: Ghost, nicht gefüllt, Radius 8 */
+#msgcomposeWindow #FormatToolbar menulist {
+  appearance: none !important;
+  min-block-size: 28px !important;
+  margin: 0 !important;
+  padding: 0 6px 0 10px !important;
+  border: none !important; border-radius: 8px !important;
+  background: transparent !important;
+  font: 500 12px var(--zen-font-text) !important;
+  color: var(--zen-text-2) !important;
+  text-decoration: none !important;        /* TB unterstreicht #ParagraphSelect */
+}
+#msgcomposeWindow #FontFaceSelect { max-inline-size: 120px !important; }
+#msgcomposeWindow #FormatToolbar menulist::part(dropmarker) { margin-inline-start: 4px !important; opacity: .7; }
+#msgcomposeWindow #FormatToolbar menulist:not([disabled]):hover { background: var(--zen-raised) !important; color: var(--zen-text) !important; }
+#msgcomposeWindow #FormatToolbar menulist[open="true"] { background: var(--zen-line) !important; color: var(--zen-text) !important; }
+
+/* Farbfeld: zwei 12-px-Felder mit Ring statt Schwarz/Weiß-Kachel */
+#msgcomposeWindow #color-buttons-container { min-inline-size: 30px; min-block-size: 28px; border-radius: 8px; justify-content: center; align-items: center; }
+#msgcomposeWindow #color-buttons-container:hover { background: var(--zen-raised) !important; }
+#msgcomposeWindow #ColorButtons { inline-size: 20px !important; block-size: 20px !important; border-radius: 0 !important; }
+#msgcomposeWindow #ColorButtons .color-button {
+  inline-size: 12px !important; block-size: 12px !important;
+  margin: 0 !important; border: none !important;
+  border-radius: 4px !important;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .22), 0 0 0 3px var(--zen-bg) !important;
+}
+#msgcomposeWindow #TextColorButton       { margin: 1px 0 0 1px !important; }
+#msgcomposeWindow #BackgroundColorButton { margin: 7px 0 0 7px !important; }
+#msgcomposeWindow #color-buttons-container:hover .color-button { box-shadow: 0 0 0 1px rgba(255,255,255,.4), 0 0 0 3px var(--zen-raised) !important; }
+
+/* — 2.7 zen.css – Anhänge und untere Hinweise (Punkt 16) — */
+#msgcomposeWindow #attachmentSplitter { background: transparent !important; border: none !important; }
+#msgcomposeWindow #attachmentArea {
+  justify-self: center !important;
+  inline-size: min(100%, var(--zc-col)) !important;
+  box-sizing: border-box !important;
+  padding: 0 var(--zc-pad) 12px !important;
+  border-block-start: 1px solid var(--zc-hair) !important;
+}
+#msgcomposeWindow #attachmentArea > summary {
+  padding: 10px 0 8px !important; gap: 8px !important; align-items: center !important;
+  font: 500 12px var(--zen-font-text) !important; color: var(--zen-text-2) !important;
+  border-radius: 8px;
+}
+#msgcomposeWindow #attachmentArea > summary:focus-visible { outline: 2px solid var(--zen-accent-ink) !important; outline-offset: 2px !important; }
+#msgcomposeWindow #attachmentToggle { inline-size: 12px; block-size: 12px; color: var(--zen-muted); }
+#msgcomposeWindow #attachmentBucketSize {
+  background: none !important; color: var(--zen-muted) !important; padding: 0 !important;
+  font: 400 12px var(--zen-font-text) !important;
+}
+#msgcomposeWindow #attachmentBucket { padding: 0 !important; gap: 6px !important; max-block-size: 30vh; }
+#msgcomposeWindow #attachmentBucket .attachmentItem {
+  min-block-size: 36px !important;
+  padding: 4px 12px 4px 6px !important;
+  gap: 8px !important;
+  align-items: center !important;
+  border: none !important; border-radius: 10px !important;
+  background: var(--zen-surface) !important;
+  color: var(--zen-text) !important;
+  transition: background-color .2s !important;
+}
+#msgcomposeWindow #attachmentBucket .attachmentcell-icon {
+  inline-size: 26px !important; block-size: 26px !important; padding: 5px !important;
+  border-radius: 8px !important; background: var(--zen-accent-soft) !important; box-sizing: border-box !important;
+}
+#msgcomposeWindow #attachmentBucket .attachmentcell-name { font: 500 13px var(--zen-font-text) !important; }
+#msgcomposeWindow #attachmentBucket :is(.attachmentcell-size, .attachmentcell-extension) { font-size: 12px !important; color: var(--zen-muted) !important; }
+#msgcomposeWindow #attachmentBucket .attachmentItem:hover { background: var(--zen-raised) !important; }
+#msgcomposeWindow #attachmentBucket .attachmentItem[selected] {
+  background: color-mix(in srgb, var(--zen-accent) 16%, var(--zen-surface)) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--zen-accent-ink) 45%, transparent) !important;
+}
+#msgcomposeWindow #attachmentBucket:focus-visible .attachmentItem[current] {
+  outline: 2px solid var(--zen-accent-ink) !important; outline-offset: 1px !important;
+}
+#msgcomposeWindow #attachmentBucket .attachmentItem.notfound { color: var(--zen-danger) !important; opacity: .8; }
+#msgcomposeWindow #compose-notification-bottom notification-message {
+  margin: 8px var(--zc-pad) !important; border-radius: 12px !important;
+}
+#msgcomposeWindow .drop-attachment-box {
+  border-radius: 14px !important;
+  border: 1px dashed color-mix(in srgb, var(--zen-accent-ink) 55%, transparent) !important;
+  background: color-mix(in srgb, var(--zen-bg-deep) 88%, transparent) !important;
+  color: var(--zen-text-2) !important;
+}
+
+#zenComposer { border-start-start-radius: 20px; }
+#msgcomposeWindow #zenComposeTitle { margin-inline-end: auto !important; padding-inline-end: 16px !important; }
+#msgcomposeWindow #ColorButtons[zen-default] #TextColorButton { background-color: #E8E4DE !important; }
+#msgcomposeWindow #ColorButtons[zen-default] #BackgroundColorButton { background-color: var(--zen-bg-deep) !important; }
+/* Nachträge nach Prüfung in Thunderbird */
+#msgcomposeWindow #extraAddressRowsArea :is(#addr_ccShowAddressRowButton, #addr_bccShowAddressRowButton) { font-size: 0 !important; }
+#msgcomposeWindow #extraAddressRowsArea #addr_ccShowAddressRowButton::after { content: "Cc" !important; font-size: 12px !important; }
+#msgcomposeWindow #extraAddressRowsArea #addr_bccShowAddressRowButton::after { content: "Bcc" !important; font-size: 12px !important; }
+/* Werkzeugleiste in derselben Spalte wie Kopf und Text */
+#msgcomposeWindow #composeToolbar2 {
+  inline-size: min(100%, var(--zc-col)) !important;
+  box-sizing: border-box !important;
+  margin-inline: auto !important;
+  padding-inline: var(--zc-pad) var(--zc-pad) !important;
+}
+/* Formatleiste in einer Zeile */
+#msgcomposeWindow #FormatToolbar { flex-wrap: nowrap !important; gap: 0 !important; }
+#msgcomposeWindow #FormatToolbar toolbarbutton { min-inline-size: 26px !important; }
+#msgcomposeWindow #FormatToolbar toolbarseparator { margin: 0 3px !important; }
+#msgcomposeWindow #FontFaceSelect { max-inline-size: 104px !important; }
+#msgcomposeWindow #FormatToolbar menulist { padding-inline: 8px 4px !important; }
+#msgcomposeWindow :is(#identityLabel-box, #subjectLabel-box, .address-label-container) {
+  justify-self: start !important;
+  justify-content: start !important;
+  text-align: start !important;
+  inline-size: 56px !important;
+}
+#msgcomposeWindow :is(#identityLabel, #subjectLabel, .address-label-container label) {
+  justify-self: start !important;
+  margin-inline: 0 auto !important;
+}
+
+
+/* ═════════════ Lesebereich & Kärtchen (Design-Review 2) ═════════════ */
+:root {
+  --zen-r-item: 6px;   /* menu items */
+  --zen-r-pill: 8px;   /* pills, small buttons, menus, badges */
+  --zen-r-box: 10px;   /* format containers, infobars, code blocks */
+  --zen-r-btn: 12px;   /* toolbar buttons */
+  --zen-r-card: 14px;  /* rail buttons, list cards */
+  --zen-r-pane: 20px;  /* pane corner */
+  /* interaction overlays – work on every surface */
+  --zen-ov-hover: color-mix(in srgb, #fff 6%, transparent);
+  --zen-ov-active: color-mix(in srgb, #fff 9%, transparent);
+  --zen-ov-selected: #272623;          /* = --zen-raised */
+  --zen-focus-ring: 0 0 0 2px var(--zen-accent-ink);
+  --zen-ease: cubic-bezier(.2, 0, 0, 1);
+  /* reading column – shared by header and body */
+  --zen-col: 640px;
+  --zen-gutter: 28px;
+}
+
+/* one surface everywhere in about:message */
+:root, body, #messagepaneboxwrapper, #messagepanebox, #singleMessage,
+#messageHeader, #messagepane, #mail-notification-top,
+#attachmentView, #calendarInvitationDisplayContainer {
+  background-color: var(--zen-bg-deep) !important;
+}
+#messagepane { border: none !important; }          /* TB: border-block-start 1px */
+
+#messageHeader {
+  --recipient-avatar-size: 32px !important;
+  --recipient-avatar-margin-block-start: 0px !important;
+  display: grid !important;
+  grid-template-columns: auto auto minmax(0, 1fr) auto !important;
+  grid-template-areas:
+    "date    crypto  .       actions"
+    "subject subject subject subject"
+    "from    from    from    from"
+    "to      to      to      to" !important;
+  align-items: center !important;
+  column-gap: 2px !important;
+  row-gap: 0 !important;
+  padding: 12px max(var(--zen-gutter), calc(50% - var(--zen-col) / 2)) 0 !important;
+  max-block-size: none !important;
+  overflow: visible !important;
+  border: none !important;
+  box-shadow: none !important;
+  position: relative !important;
+  font-family: var(--zen-font-text) !important;
+  color: var(--zen-text-2) !important;
+  transition: box-shadow .15s var(--zen-ease);
+}
+/* dissolve TB's wrappers so the parts can be placed */
+#headerSenderToolbarContainer,
+#headerSubjectSecurityContainer,
+#expandedButtonsBox,
+#expandedtoRow { display: contents !important; }
+
+/* meta row */
+#dateLabel, #dateLabelSubject:not([hidden]) {
+  grid-area: date !important;
+  margin: 0 !important;
+  font: 600 11.5px/1 var(--zen-font-text) !important;
+  letter-spacing: .08em !important;
+  text-transform: uppercase !important;
+  color: var(--zen-muted) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+#buttonsBox { grid-area: crypto !important; display: flex !important; align-items: center !important; gap: 2px !important; margin-inline-start: 6px !important; }
+#header-view-toolbox { grid-area: actions !important; justify-self: end !important; margin: 0 -8px 0 0 !important; }
+/* -8px: the icon glyph, not the 34px hit box, lines up with the column edge */
+#header-view-toolbar { gap: 2px !important; align-items: center !important; }
+
+/* subject */
+#expandedsubjectRow { grid-area: subject !important; margin: 10px 0 14px !important; min-inline-size: 0 !important; }
+#expandedsubjectBox, #expandedsubjectBox .header-row-value {
+  font: 600 26px/1.2 var(--zen-font-head) !important;
+  letter-spacing: -0.02em !important;
+  color: #EFEBE5 !important;
+  display: -webkit-box !important; -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 3 !important; overflow: hidden !important;
+  padding-bottom: 2px !important;           /* descenders */
+}
+#expandedsubjectLabel, #expandedfromLabel, #expandedtoLabel { display: none !important; }
+
+/* from */
+#expandedfromRow { grid-area: from !important; min-inline-size: 0 !important; }
+#expandedfromBox .header-recipient { display: flex !important; align-items: center !important; gap: 12px !important;
+  background: transparent !important; border-radius: var(--zen-r-pill) !important; padding: 2px 6px 2px 0 !important; }
+#expandedfromBox .header-recipient:hover { background: var(--zen-ov-hover) !important; }
+#expandedfromBox .recipient-avatar { inline-size: 32px !important; block-size: 32px !important; min-inline-size: 32px !important;
+  margin: 0 !important; font-size: 12px !important; font-weight: 600 !important; }
+#expandedfromBox .recipient-single-line { display: none !important; }
+#expandedfromBox .recipient-multi-line { display: flex !important; flex-direction: row !important; align-items: baseline !important;
+  gap: 8px !important; min-inline-size: 0 !important; }
+#expandedfromBox .recipient-multi-line-name { font: 600 13.5px/1.3 var(--zen-font-text) !important; color: var(--zen-text) !important; white-space: nowrap !important; }
+#expandedfromBox .recipient-multi-line-address { font-size: 12px !important; color: var(--zen-muted) !important;
+  overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }
+
+/* to + all other rows, indented to the name (32 avatar + 12 gap) */
+#expandedtoRow > .header-row-grow { grid-area: to !important; margin: 4px 0 0 44px !important; }
+#messageHeader > .message-header-row:not(#headerSenderToolbarContainer, #headerSubjectSecurityContainer, #expandedtoRow) {
+  grid-column: 1 / -1 !important; margin: 4px 0 0 44px !important;
+}
+#messageHeader :is(#expandedtoRow, .message-header-row) { font-size: 12px !important; color: var(--zen-muted) !important; }
+
+/* hairline closing the header, column width */
+#messageHeader::after {
+  content: "" !important; grid-column: 1 / -1 !important; display: block !important;
+  block-size: 1px !important; margin-block-start: 18px !important; background: var(--zen-line) !important;
+}
+
+#header-view-toolbar :is(toolbarbutton, .message-header-view-button), #starMessageButton {
+  appearance: none !important; display: grid !important; place-items: center !important;
+  inline-size: 34px !important; block-size: 34px !important; min-inline-size: 34px !important; min-block-size: 34px !important;
+  padding: 0 !important; margin: 0 !important; border: none !important; border-radius: var(--zen-r-btn) !important;
+  background: transparent !important; box-shadow: none !important;
+  color: var(--zen-text-2) !important; fill: currentColor !important; stroke: currentColor !important;
+  transition: background-color .12s var(--zen-ease), color .12s var(--zen-ease) !important;
+}
+#header-view-toolbar .toolbarbutton-icon, #starMessageButton img { inline-size: 18px !important; block-size: 18px !important; }
+#header-view-toolbar .toolbarbutton-text { display: none !important; }
+/* split buttons (Reply all / list): the dropmarker sits inside the 34px box, no second box */
+#header-view-toolbar toolbarbutton[is="toolbarbutton-menu-button"] { inline-size: auto !important; padding-inline: 8px 4px !important; }
+#header-view-toolbar .toolbarbutton-menubutton-dropmarker { fill: var(--zen-muted) !important; margin-inline-start: 0 !important; }
+/* separator between "respond" and "dispose" groups */
+#hdrForwardButton { margin-inline-end: 8px !important; }
+/* flagged star */
+#starMessageButton[aria-pressed="true"] { color: var(--zen-accent-ink) !important; fill: var(--zen-accent-ink) !important; }
+
+/* surfaces: hover < selected, focus ring for keyboard */
+#threadTree .card-layout:hover .card-container               { background-color: var(--zen-hover) !important; }
+#threadTree .card-layout:active .card-container              { background-color: color-mix(in srgb, #fff 7%, var(--zen-bg)) !important; }
+#threadTree .card-layout.selected .card-container,
+#threadTree .card-layout.current.selected .card-container    { background-color: var(--zen-ov-selected) !important; }
+#threadTree .card-layout.selected:hover .card-container      { background-color: #2B2A27 !important; }
+[is="tree-view-table-body"]:focus-visible > .card-layout.current .card-container {
+  box-shadow: inset 0 0 0 1.5px var(--zen-accent-ink) !important;
+}
+#threadTree .card-container { transition: background-color .12s var(--zen-ease) !important; }
+
+/* status icons: muted mono, no TB purple, blue or orange */
+#threadTree .card-container :is(.state.replied, .state.forwarded, .state.redirected, .attachment-icon) {
+  -moz-context-properties: fill, stroke !important;
+  fill: var(--zen-muted) !important; stroke: var(--zen-muted) !important;
+  color: var(--zen-muted) !important; opacity: .9 !important;
+}
+#threadTree .card-layout.selected .card-container :is(.state, .attachment-icon) { fill: var(--zen-text-2) !important; stroke: var(--zen-text-2) !important; }
+
+/* star: reserve the slot (no layout shift), fade in on hover, accent when flagged */
+#threadTree .card-layout:not([data-properties~="flagged"]):not(:hover) .card-container .button-star {
+  display: block !important; visibility: hidden !important; opacity: 0 !important;
+}
+#threadTree .card-container .button-star {
+  fill: transparent !important; stroke: var(--zen-muted) !important;
+  transition: opacity .12s var(--zen-ease) !important; border-radius: var(--zen-r-pill) !important;
+}
+#threadTree .card-container .button-star:hover { stroke: var(--zen-text) !important; }
+#threadTree .card-layout[data-properties~="flagged"] .card-container .button-star {
+  fill: var(--zen-accent-ink) !important; stroke: var(--zen-accent-ink) !important; opacity: 1 !important;
+}
+#threadTree .card-container .tree-button-more { border-radius: var(--zen-r-pill) !important; }
+#threadTree .card-container .tree-button-more:hover { background-color: var(--zen-ov-hover) !important; }
+
+#threadTree .card-container button.twisty.thread-card-button {
+  align-items: center !important; gap: 4px !important;
+  block-size: 20px !important; min-block-size: 20px !important; padding: 0 6px 0 7px !important;
+  border: none !important; border-radius: var(--zen-r-pill) !important;
+  background: var(--zen-surface) !important; opacity: 1 !important;
+  font: 500 11px/1 var(--zen-font-text) !important; font-variant-numeric: tabular-nums !important;
+  color: var(--zen-muted) !important; position: relative !important;
+}
+#threadTree .card-layout:is(:hover, .selected) .card-container button.twisty { background: #2F2E2A !important; }
+#threadTree .card-container button.twisty:hover { color: var(--zen-text) !important; }
+#threadTree .card-container button.twisty .replies-icon { display: none !important; }        /* the word already says it */
+#threadTree .card-container button.twisty .thread-replies { margin: 0 !important; color: inherit !important; font-weight: inherit !important; }
+#threadTree .card-container button.twisty .twisty-icon {
+  inline-size: 10px !important; block-size: 10px !important; opacity: .7 !important;
+  -moz-context-properties: fill, stroke !important; fill: currentColor !important; stroke: currentColor !important;
+}
+/* kill TB's outline + sparkle */
+#threadTree .card-layout[data-properties~="hasUnread"] .card-container button.twisty,
+#threadTree .card-layout[data-properties~="hasUnread"].collapsed .card-container button.twisty { border-color: transparent !important; }
+#threadTree .card-layout .card-container button.twisty::before {
+  content: "" !important; display: none !important;
+  inset-inline-start: -2px !important; inset-block-start: -2px !important;
+  inline-size: 6px !important; block-size: 6px !important; border-radius: 50% !important;
+  background: var(--zen-accent-ink) !important; box-shadow: 0 0 0 2px var(--zen-bg) !important;
+}
+/* unread replies: brighter text; new replies: + accent dot */
+#threadTree .card-layout[data-properties~="hasUnread"] .card-container button.twisty { color: var(--zen-text) !important; font-weight: 600 !important; }
+#threadTree .card-layout[data-properties~="hasUnread"][data-properties~="hasNew"] .card-container button.twisty::before { display: block !important; }
+/* expanded thread: chevron points down */
+#threadTree .card-layout:not(.collapsed) .card-container button.twisty .twisty-icon { transform: rotate(90deg) !important; }
+
+#messageHeader[zen-compact] {
+  grid-template-columns: auto minmax(0, 1fr) auto !important;
+  grid-template-areas: "from subject actions" !important;
+  column-gap: 10px !important;
+  padding-block: 9px !important;
+  box-shadow: 0 1px 0 var(--zen-line) !important;      /* full width, not column width */
+}
+#messageHeader[zen-compact]::after,
+#messageHeader[zen-compact] :is(#dateLabel, #dateLabelSubject, #buttonsBox, #expandedtoRow > .header-row-grow,
+  .recipient-multi-line, .message-header-row:not(#headerSenderToolbarContainer, #headerSubjectSecurityContainer, #expandedtoRow)) {
+  display: none !important;
+}
+#messageHeader[zen-compact] #expandedsubjectRow { margin: 0 !important; cursor: pointer !important; }
+#messageHeader[zen-compact] #expandedsubjectBox,
+#messageHeader[zen-compact] #expandedsubjectBox .header-row-value {
+  font-size: 15px !important; line-height: 34px !important; letter-spacing: -0.01em !important;
+  -webkit-line-clamp: 1 !important; white-space: nowrap !important; text-overflow: ellipsis !important; display: block !important;
+}
+#messageHeader[zen-compact] #expandedfromBox .recipient-avatar { inline-size: 24px !important; block-size: 24px !important; min-inline-size: 24px !important; font-size: 10px !important; }
+#messageHeader[zen-compact] #expandedfromBox .header-recipient { padding: 0 !important; gap: 0 !important; }
+
+/* content swap fades in; the height itself is animated by JS (FLIP, below) */
+@keyframes zen-hdr-in { from { opacity: 0; transform: translateY(-3px); } }
+#messageHeader[zen-compact] > *, #messageHeader[zen-compact] :is(#expandedsubjectRow, #expandedfromRow, #header-view-toolbox),
+#messageHeader[zen-expanding] :is(#expandedsubjectRow, #expandedfromRow, #dateLabel, #dateLabelSubject, #expandedtoRow > *) {
+  animation: zen-hdr-in .16s var(--zen-ease) both;
+}
+@media (prefers-reduced-motion: reduce) { #messageHeader, #messageHeader * { animation: none !important; transition: none !important; } }
+
+/* one rule set for every icon button in the header */
+#messageHeader :is(toolbarbutton, #starMessageButton, .dark-reader-toggle):hover { background-color: var(--zen-ov-hover) !important; color: var(--zen-text) !important; }
+#messageHeader :is(toolbarbutton, #starMessageButton, .dark-reader-toggle):hover:active,
+#messageHeader toolbarbutton[open] { background-color: var(--zen-ov-active) !important; }
+#messageHeader :is(toolbarbutton[checked], #starMessageButton[aria-pressed="true"]) { background-color: var(--zen-ov-selected) !important; }
+#messageHeader :is(toolbarbutton, #starMessageButton, .dark-reader-toggle, .header-recipient):focus-visible {
+  outline: none !important; box-shadow: var(--zen-focus-ring) !important;
+}
+#messageHeader toolbarbutton[disabled] { opacity: .35 !important; background: transparent !important; }
+
+#threadTree .card-container button.twisty.thread-card-button { align-self: center !important; margin-block: -2px !important; }
+
+/* Nachträge nach Prüfung */
+#threadTree .card-layout.children .card-container button.twisty.thread-card-button { display: inline-flex !important; }
+#threadTree .card-layout:not(.children) .card-container button.twisty.thread-card-button { display: none !important; }
+#header-view-toolbar :is(toolbarbutton, .message-header-view-button, toolbaritem)[hidden],
+#header-view-toolbar [collapsed="true"] { display: none !important; }
+#header-view-toolbar toolbarbutton[is="toolbarbutton-menu-button"] {
+  display: flex !important; flex-direction: row !important; align-items: center !important;
+}
+#header-view-toolbar toolbarbutton[is="toolbarbutton-menu-button"] > .toolbarbutton-menubutton-button {
+  appearance: none !important; background: transparent !important; border: none !important; padding: 0 !important; margin: 0 !important;
+}
+#header-view-toolbar toolbarbutton[is="toolbarbutton-menu-button"] > .toolbarbutton-menubutton-dropmarker {
+  appearance: none !important; background: transparent !important; border: none !important; padding: 0 !important;
+  inline-size: 12px !important; min-inline-size: 12px !important;
+}
+/* Abstände Mail-Kopf: Luft nach oben, Aktionen auf Datumshöhe */
+#messageHeader:not([zen-compact]) {
+  padding-block-start: 22px !important;
+}
+#messageHeader:not([zen-compact]) #expandedsubjectRow {
+  margin: 12px 0 16px !important;
+}
+#messageHeader:not([zen-compact])::after {
+  margin-block-start: 20px !important;
+}
+
+/* Volle Breite für die Aktionszeile (wie im Entwurf), Inhalt in der Spalte */
+#msgcomposeWindow #composeToolbar2 {
+  inline-size: auto !important;
+  margin-inline: 0 !important;
+  padding-inline: 28px 16px !important;
+}
+#messageHeader {
+  padding-inline: 28px 20px !important;
+}
+#messageHeader:not([zen-compact]) :is(#expandedsubjectRow, #expandedfromRow) {
+  margin-inline: max(0px, calc((100% - var(--zen-col)) / 2)) !important;
+}
+#messageHeader:not([zen-compact]) #expandedtoRow > .header-row-grow,
+#messageHeader:not([zen-compact]) > .message-header-row:not(#headerSenderToolbarContainer, #headerSubjectSecurityContainer, #expandedtoRow) {
+  margin-inline: calc(max(0px, (100% - var(--zen-col)) / 2) + 44px) max(0px, calc((100% - var(--zen-col)) / 2)) !important;
+}
+#messageHeader:not([zen-compact])::after {
+  margin-inline: max(0px, calc((100% - var(--zen-col)) / 2)) !important;
+}
+#header-view-toolbox { margin: 0 !important; }
+
+/* Kontakt bearbeiten: Vor- und Nachname bündig mit den Feldern darunter.
+   Die ⊕-Knöpfe (Titel, zweiter Vorname, Namenszusatz) hängen in den Rand,
+   statt die Felder einzurücken. */
+vcard-n {
+  position: relative !important;
+  column-gap: 30px !important;
+  flex-wrap: nowrap !important;
+}
+vcard-n .n-list-component:not(:has(input:not([hidden]))) {
+  position: absolute !important;
+  inset-block-end: 0 !important;
+  z-index: 1;
+}
+/* ⊕ rechts in der Beschriftungszeile der Felder */
+vcard-n .n-list-component:not(:has(input:not([hidden]))) { inset-block-end: auto !important; inset-block-start: -4px !important; }
+vcard-n .n-list-component:not(:has(input:not([hidden]))) button { margin: 0 !important; }
+vcard-n #n-list-component-prefix:not(:has(input:not([hidden]))) { inset-inline-end: calc(50% + 11px) !important; }
+vcard-n #n-list-component-middlename:not(:has(input:not([hidden]))) { inset-inline-end: calc(50% + 11px + 28px) !important; }
+vcard-n #n-list-component-suffix:not(:has(input:not([hidden]))) { inset-inline-end: 0 !important; }
+vcard-n .n-list-component input { margin-inline: 0 !important; }
+vcard-n :is(#n-list-component-firstname, #n-list-component-lastname) { flex: 1 1 0 !important; min-inline-size: 0 !important; }
+vcard-n :is(#n-list-component-firstname, #n-list-component-lastname) input { min-inline-size: 0 !important; }
+
+/* Kopf-Zeile 1: Datum + Mond bündig mit der Lesespalte, Aktionen rechts,
+   alles auf einer Mittellinie */
+#messageHeader { container-type: inline-size !important; }
+#messageHeader:not([zen-compact]) :is(#dateLabel, #dateLabelSubject:not([hidden])) {
+  margin-inline-start: max(0px, calc((100cqw - var(--zen-col)) / 2)) !important;
+}
+#messageHeader :is(#dateLabel, #dateLabelSubject, #buttonsBox, #header-view-toolbox) {
+  align-self: center !important;
+}
+#messageHeader #buttonsBox { margin-inline-start: 8px !important; }
+
+/* Schreibfenster: Titel bündig mit der Spalte (wie Datum im Lesebereich),
+   Werkzeuge rechts eng gruppiert, Formatleiste ohne Einzug */
+#msgcomposeWindow #composeToolbar2 { container-type: inline-size !important; gap: 2px !important; }
+#msgcomposeWindow #zenComposeTitle {
+  margin-inline-start: max(0px, calc((100cqw + 44px - var(--zc-col)) / 2)) !important;
+}
+#msgcomposeWindow #composeToolbar2 > :is(toolbarbutton, toolbaritem) { margin-inline: 0 !important; }
+#msgcomposeWindow #composeToolbar2 toolbarbutton[type="menu-button"],
+#msgcomposeWindow #composeToolbar2 toolbarbutton[is="toolbarbutton-menu-button"] { min-inline-size: 0 !important; }
+#msgcomposeWindow #button-send { margin-inline-start: 8px !important; }
+#msgcomposeWindow #FormatToolbar { padding-inline: 0 !important; margin-inline: 0 !important; }
+#msgcomposeWindow #FormatToolbar > :first-child { margin-inline-start: 0 !important; }
+#msgcomposeWindow #extraAddressRowsMenuButton { align-self: center !important; margin-block: 0 !important; }
+#messageHeader { padding-inline: 24px !important; }
+/* Formatleiste: Text von „Absatz“ bündig mit den Beschriftungen */
+#msgcomposeWindow #FormatToolbar { margin-inline-start: -8px !important; }
+/* Werkzeuge: gleichmäßige 36-px-Raster, Pfeil der geteilten Knöpfe schmal */
+#msgcomposeWindow #composeToolbar2 :is(toolbarbutton[type="menu-button"], toolbarbutton[is="toolbarbutton-menu-button"]) > .toolbarbutton-menubutton-dropmarker {
+  inline-size: 14px !important; min-inline-size: 14px !important; padding: 0 !important; margin: 0 !important;
+}
+#msgcomposeWindow #composeToolbar2 :is(toolbarbutton[type="menu-button"], toolbarbutton[is="toolbarbutton-menu-button"]) > .toolbarbutton-menubutton-button {
+  min-inline-size: 32px !important; padding-inline: 8px 2px !important;
+}
+#msgcomposeWindow #extraAddressRowsArea { align-self: center !important; align-items: center !important; }
+#msgcomposeWindow #extraAddressRowsMenuButton { translate: 0 4px !important; }
+
+/* ⋮ in der zweiten Zeile rechts statt über der Zeit – das Datum bleibt
+   sichtbar. Antworten-Chip sitzt in derselben Zelle links daneben. */
+#threadTree .card-container .tree-button-more {
+  grid-area: 2 / 10 !important;
+  align-self: center !important;
+  margin: -2px -4px -2px 0 !important;
+}
+#threadTree .card-layout:hover .card-container .date { visibility: visible !important; }
+#threadTree .card-container .thread-card-subject-container,
+#threadTree .card-layout.children .card-container .thread-card-subject-container {
+  grid-area: 2 / 2 / 3 / 10 !important;
+}
+#threadTree .card-container .twisty {
+  grid-area: 2 / 10 !important;
+  justify-self: end !important;
+  margin-inline-end: 24px !important;
+}
+/* Hover-Zustände der Kärtchen-Knöpfe */
+#threadTree .card-container .tree-button-more:hover { background-color: var(--zen-raised) !important; }
+#threadTree .card-layout.selected .card-container .tree-button-more:hover { background-color: #34332F !important; }
+#threadTree .card-container .tree-button-more:active { background-color: #3A3934 !important; }
+#threadTree .card-container .button-star:hover { opacity: 1 !important; }
+/* Status-Icons in den Kärtchen etwas größer (14 statt 12 px) */
+#threadTree .card-container :is(.state, .button-spam, .button-star, .attachment-icon) {
+  inline-size: 14px !important; block-size: 14px !important;
+  min-inline-size: 14px !important; min-block-size: 14px !important;
+  background-size: 14px !important;
+  margin-inline-start: 10px !important;
+}
+#threadTree .card-container :is(.state, .button-spam, .button-star, .attachment-icon) > img,
+#threadTree .card-container .button-star::before { inline-size: 14px !important; block-size: 14px !important; }
+
+/* Knöpfe in Hinweisleisten (z. B. „Optionen“ bei blockierten Inhalten):
+   ruhige Zen-Knöpfe statt der dunklen System-Kacheln. Die Knöpfe liegen
+   im Shadow-DOM, daher über die geerbten Button-Variablen. */
+notification-message, moz-message-bar {
+  --button-background-color: color-mix(in srgb, #fff 8%, transparent) !important;
+  --button-background-color-hover: color-mix(in srgb, #fff 14%, transparent) !important;
+  --button-background-color-active: color-mix(in srgb, #fff 20%, transparent) !important;
+  --button-text-color: var(--zen-text) !important;
+  --button-text-color-hover: var(--zen-text) !important;
+  --button-border-color: transparent !important;
+  --button-border-color-hover: transparent !important;
+  --button-border-radius: 8px !important;
+  --button-min-height: 28px !important;
+  --button-padding: 0 12px !important;
+  --button-font-weight: 500 !important;
+  --button-background-color-ghost-hover: color-mix(in srgb, #fff 10%, transparent) !important;
+  --button-background-color-ghost-active: color-mix(in srgb, #fff 16%, transparent) !important;
+  --message-bar-border-radius: 10px !important;
+}
+notification-message::part(button),
+notification-message .notification-button,
+notification-message button[type="menu"] {
+  border-radius: 8px !important;
+  min-height: 28px !important;
+}
+
+/* ═════════════ Designprüfung 3 (vollständiger Check) ═════════════ */
+
+/* P1-1 Kopfleiste: Suche in jedem Bereich an derselben Stelle (Fenstermitte),
+   links immer „● Bereich“ */
+#unifiedToolbarContent { position: relative !important; }
+#unifiedToolbarContent > li.search-bar {
+  position: absolute !important;
+  inset-inline-start: 50% !important;
+  translate: -50% 0 !important;
+  inline-size: min(440px, calc(100% - 600px)) !important;
+  max-inline-size: 440px !important;
+}
+#unifiedToolbarContent > li.search-bar:-moz-locale-dir(rtl) { translate: 50% 0 !important; }
+body:not(:has(#mailButton.current)) #unifiedToolbarContent::before {
+  order: -1; flex: 0 0 auto;
+  display: flex; align-items: center; gap: 8px;
+  padding-inline-start: 4px;
+  font: 500 13px/1 var(--zen-font-text);
+  color: var(--zen-text-2);
+  -moz-window-dragging: drag;
+}
+body:has(#addressBookButton.current) #unifiedToolbarContent::before { content: "Adressbuch"; }
+body:has(#calendarButton.current)    #unifiedToolbarContent::before { content: "Kalender"; }
+body:has(#tasksButton.current)       #unifiedToolbarContent::before { content: "Aufgaben"; }
+body:has(#chatButton.current)        #unifiedToolbarContent::before { content: "Chat"; }
+body:has(#settingsButton.current)    #unifiedToolbarContent::before { content: "Einstellungen"; }
+body:not(:has(#mailButton.current)) #unifiedToolbarContent::before {
+  /* Akzentpunkt wie beim Ordnernamen */
+  background: radial-gradient(circle at 8px 50%, color-mix(in srgb, var(--zen-accent) 80%, transparent) 4px, transparent 4.5px) no-repeat;
+  padding-inline-start: 20px;
+  block-size: 38px;
+}
+
+/* P1-2/P1-3 Primärknöpfe: 38 hoch, Rundung 12; deaktiviert = Fläche + gedämpft */
+#folderPaneWriteMessage,
+:is(#sidePanelNewEvent, #sidePanelNewTask),
+#booksPaneCreateContact,
+.button-primary {
+  min-height: 38px !important;
+  border-radius: 12px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+:is(#folderPaneWriteMessage, #sidePanelNewEvent, #sidePanelNewTask, #booksPaneCreateContact):is(:disabled, [disabled]) {
+  opacity: 1 !important;
+  background-color: var(--zen-surface) !important;
+  color: var(--zen-muted) !important;
+  fill: var(--zen-muted) !important;
+  stroke: var(--zen-muted) !important;
+  cursor: default !important;
+}
+
+/* P1-4 Kontaktbild: Akzent-Kreis statt schwarzer Silhouette */
+.contact-photo {
+  --recipient-avatar-color: var(--zen-accent-ink) !important;
+  background-color: var(--zen-accent-soft) !important;
+  stroke: var(--zen-accent-ink) !important;
+  border: none !important;
+}
+
+/* P1-5 Avatar im Lesebereich wie im Adressbuch */
+#messageHeader {
+  --recipient-avatar-color: var(--zen-accent-ink) !important;
+  --recipient-avatar-background-color: var(--zen-accent-soft) !important;
+}
+#messageHeader .recipient-avatar span { font-family: var(--zen-font-head) !important; font-weight: 600 !important; }
+
+/* P1-6 leere „An“-Zeile weg, Links ruhig */
+#expandedtoRow:not(:has(.recipients-list > li)) > * { display: none !important; }
+#messageHeader :is(a, .text-link) {
+  color: var(--zen-accent-ink) !important;
+  text-decoration: none !important;
+}
+#messageHeader :is(a, .text-link):hover { text-decoration: underline !important; }
+#messageHeader .recipient-multi-line-address[zen-same] { display: none !important; }
+
+/* P1-7 kompakter Kopf: Avatar und Betreff in der Lesespalte */
+#messageHeader[zen-compact] #expandedfromRow {
+  inline-size: max-content !important;
+  margin-inline-start: max(0px, calc((100cqw - var(--zen-col)) / 2)) !important;
+}
+#messageHeader[zen-compact] #expandedfromBox :is(.recipients-list, .header-recipient) {
+  inline-size: max-content !important;
+  flex: none !important;
+}
+
+/* P1-8 Chat ohne Konto: kein Info-Symbol, nichts abgedunkelt */
+.im-placeholder-box {
+  background: none !important;
+  padding-inline: 0 !important;
+  margin-inline: auto !important;
+  max-inline-size: 420px !important;
+  text-align: center !important;
+}
+.im-placeholder-innerbox { opacity: 1 !important; }
+.im-placeholder-title { border: none !important; padding: 0 !important; }
+.im-placeholder-button-box > button {
+  min-height: 38px !important; border-radius: 12px !important; padding-inline: 18px !important;
+}
+
+/* P1-9 Monatskalender: keine Striche um Monat und Jahr */
+calendar-minimonth { --mmBoxItemBorderColor: transparent !important; }
+.minimonth-nav-section { border-color: transparent !important; }
+.minimonth-header-btn { border-radius: 8px !important; }
+
+/* P1-10 Listenansicht-Menü: Häkchen zeigen (TB setzt checked="" statt "true"),
+   und alle Einträge in einer Flucht */
+:root menupopup > menuitem:is([type="checkbox"], [type="radio"])[checked]:not([checked="false"]) > .menu-icon {
+  visibility: visible !important;
+}
+#threadPaneDisplayContext > menuitem:is([type="checkbox"], [type="radio"]) > .menu-icon {
+  order: 0 !important;
+  margin-inline: 0 6px !important;
+}
+
+/* P1-11 Schriftart im Verfassen nicht zerschneiden */
+#msgcomposeWindow #FontFaceSelect { min-inline-size: 128px !important; max-inline-size: 140px !important; }
+#msgcomposeWindow #FontFaceSelect .menulist-label { text-overflow: ellipsis !important; }
+
+/* P1-12 Kontoübersicht: eine Fläche, Inhalt in der Spalte, Kacheln wie Knöpfe */
+#accountCentral { background-color: var(--zen-bg-deep) !important; padding: 28px 28px 44px !important; }
+#accountCentral .account-central-section,
+#accountCentral .account-central-section.zebra {
+  background: none !important;
+  padding: 20px 0 !important;
+  max-inline-size: 760px !important;
+  margin-inline: auto !important;
+  inline-size: 100% !important;
+  box-sizing: border-box !important;
+  border-block-start: 1px solid var(--zen-line) !important;
+}
+#accountCentral .account-central-section:first-child { border-block-start: none !important; }
+#accountCentral #accountName { font-family: var(--zen-font-head) !important; font-size: 26px !important; font-weight: 600 !important; letter-spacing: -0.02em !important; }
+#accountCentral .section-title {
+  font-size: 11px !important; font-weight: 600 !important; text-transform: uppercase !important;
+  letter-spacing: .08em !important; color: var(--zen-muted) !important; margin-block: 4px 14px !important;
+}
+#accountCentral .btn-hub:not(.btn-inline) {
+  min-block-size: 38px !important; block-size: 38px !important; border-radius: 12px !important;
+  background-color: var(--zen-surface) !important; box-shadow: none !important;
+  color: var(--zen-text) !important; stroke: var(--zen-text-2) !important; fill: none !important;
+  font-size: 13px !important; font-weight: 500 !important;
+}
+#accountCentral .btn-hub:not([disabled]):hover { background-color: var(--zen-raised) !important; color: var(--zen-text) !important; }
+#accountCentral .btn-link { border-radius: 10px !important; stroke: var(--zen-text-2) !important; }
+#accountCentral :is(p, .row-container > p) { color: var(--zen-text-2) !important; line-height: 1.6 !important; }
+#accountCentral a { color: var(--zen-accent-ink) !important; text-decoration: none !important; font-style: normal !important; }
+#accountCentral a:hover { text-decoration: underline !important; }
+
+/* P1-13 Hinweisleisten: neutrale Karte mit gelbem Signal statt Olivbraun */
+:root { --zen-warning-soft: color-mix(in srgb, var(--zen-warning) 9%, var(--zen-raised)) !important; }
+notification-message[type="warning"] {
+  --message-bar-background-color: var(--zen-raised) !important;
+  --message-bar-border-color: color-mix(in srgb, var(--zen-warning) 28%, transparent) !important;
+  --message-bar-border-width: 1px !important;
+  --message-bar-border-radius: 12px !important;
+}
+
+/* P1-14 Kalender: leere Terminliste nimmt keinen Platz weg */
+#bottom-events-box:not(:has(#unifinder-search-results-tree tbody tr)) #unifinder-search-results-tree { display: none !important; }
+
+/* P2-3 Lesebereich: Stern ohne Dauerfläche, ⋮ zuletzt, Junk nur wenn nutzbar */
+#starMessageButton[aria-pressed="true"],
+#starMessageButton.flagged { background-color: transparent !important; }
+#starMessageButton:hover { background-color: var(--zen-raised) !important; }
+#hdrJunkButton[disabled] { display: none !important; }
+#otherActionsButton { order: 99 !important; }
+
+/* P2-4 Aktionsknöpfe im Lesebereich wie im Verfassen: 38 px */
+#header-view-toolbar :is(toolbarbutton, .message-header-view-button), #starMessageButton {
+  inline-size: 38px !important; block-size: 38px !important; min-inline-size: 38px !important; min-block-size: 38px !important;
+}
+
+/* P2-6 Menüs: ein Radius (10), Einträge 6 */
+:root menupopup { --panel-border-radius: 10px !important; }
+:root panel, #appMenu-popup { --panel-border-radius: 10px !important; }
+panelview .subviewbutton { border-radius: 6px !important; }
+:root menupopup > menuseparator { border-color: #3A3934 !important; }
+
+/* P2-10 Adressbuch: Auswahl ≠ Hover */
+#cards tr.card-layout.selected .card-container { background-color: var(--zen-raised) !important; }
+#cards tr.card-layout.selected:hover .card-container { background-color: #2B2A27 !important; }
+#cards .recipient-avatar, #cards contact-avatar { border: none !important; box-shadow: none !important; }
+
+/* P2-18 Kalender: Heute warm statt kühlblau, Jetzt-Linie im Akzent */
+:root {
+  --viewDayBoxSelectedBackground: color-mix(in srgb, var(--zen-accent) 4%, var(--zen-bg)) !important;
+  --viewTodayBackground: color-mix(in srgb, var(--zen-accent) 4%, var(--zen-bg)) !important;
+}
+.multiday-grid .timeIndicator { border-color: var(--zen-accent-ink) !important; opacity: 1 !important; }
+
+/* P2-15 Aufgabenfilter als Listenzeilen statt Radioknöpfen */
+#task-tree-filtergroup radio { min-height: 32px !important; padding-inline: 12px !important; margin: 0 !important; border-radius: 10px !important; color: var(--zen-text-2) !important; }
+#task-tree-filtergroup radio > .radio-check { display: none !important; }
+#task-tree-filtergroup radio:hover { background-color: var(--zen-hover) !important; }
+#task-tree-filtergroup radio[selected] { background-color: var(--zen-raised) !important; color: var(--zen-text) !important; }
+
+/* P2-12 Kontaktansicht in der Spalte */
+#viewContact { max-inline-size: 640px !important; margin-inline: auto !important; }
+#viewContact a { color: var(--zen-accent-ink) !important; text-decoration: none !important; }
+
+/* P3-12 Listen-Scrollbalken nur bei Hover */
+#threadTree:not(:hover) { scrollbar-color: transparent transparent !important; }
+#messageHeader #starMessageButton[aria-pressed="true"]:not(:hover) { background-color: transparent !important; }
+
+.minimonth-nav-item { border-inline-color: transparent !important; }
+
+/* Kontaktbild ohne Foto: Hugeicons „user“ in Akzentfarbe auf Akzent-Kreis */
+img.contact-photo[src*="icons/new/compact/user.svg"],
+#photoButton img.contact-photo:is(:not([src]), [src=""]) {
+  content: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%22-6%20-6%2036%2036%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22oklch%28from%20AccentColor%20max%28l%2C%200.74%29%20c%20h%29%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.75%22%3E%3Cpath%20d%3D%22M20%2021a7.53%207.53%200%200%200-7.005-6.934L12%2014q-.531.015-1%20.038c-3.7.181-6.716%203.268-7%206.962%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%227%22%20r%3D%224%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") !important;
+  -moz-context-properties: stroke !important;
+  stroke: var(--zen-accent-ink) !important;
+  background-color: var(--zen-accent-soft) !important;
+}

@@ -1,0 +1,75 @@
+/*
+  Zen Dark – Lesebereich (angezeigte Mails)
+  Wird als Benutzer-Stylesheet in jede angezeigte Mail geladen: Hintergrund wie
+  der Mail-Kopf, ruhige Lesespalte für Text- und einfache HTML-Mails,
+  Newsletter behalten ihr Layout. Nur solange Thunderbird die Mail dunkel
+  darstellt (Mond-Schalter im Kopf); sonst bleibt die Mail im Original.
+*/
+@font-face { font-family: "Zen Inter"; font-weight: 100 900; src: url("fonts/inter-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Zen Inter"; font-weight: 100 900; src: url("fonts/inter-latin-ext-wght-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+
+/* ---- 1. surface: every mail, only while TB renders it dark ----
+   TB sets color-scheme:dark on :root when dark mode + mail.dark-reader.enabled,
+   so light-dark() resolves per message; toggle off → original (Canvas) */
+:root {
+  background-color: light-dark(Canvas, #141413) !important;
+  scrollbar-color: light-dark(auto, #32302C) transparent;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable both-edges;   /* centre stays put when a classic scrollbar appears */
+}
+@media (prefers-color-scheme: dark) {
+  :root, html { background-color: #141413 !important; }
+}
+::selection { background: color-mix(in srgb, AccentColor 35%, transparent); }
+
+/* ---- 2. the reading column: plain text AND simple HTML ----
+   "simple" = no layout tables / fixed widths / bgcolors (= not a newsletter).
+   Same formula as the header → identical left edge. */
+body:is(:has(> .moz-text-plain, > .moz-text-flowed),
+        :not(:has(table[width]:not([class*="moz-header"]), table[style*="width"]:not([class*="moz-header"]), table[align="center"], table[bgcolor],
+                  td[width], td[bgcolor], center, [style*="max-width"], [style*="width:6"], [style*="width: 6"]))) {
+  box-sizing: border-box;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 24px max(28px, calc(50% - 320px)) 72px !important;
+  background: transparent !important;
+  font-family: "Zen Inter", Inter, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;  /* not !important: sender fonts win */
+  font-size: 15px;
+  line-height: 1.65;
+  color: light-dark(CanvasText, #D6D1CA);
+  overflow-wrap: anywhere;
+}
+body:is(:has(> .moz-text-plain, > .moz-text-flowed)) > :is(.moz-text-plain, .moz-text-flowed) {
+  font-family: "Zen Inter", Inter, "Segoe UI", system-ui, sans-serif !important;
+  font-size: 15px !important; line-height: 1.65 !important; white-space: pre-wrap !important;
+}
+/* simple-HTML media never overflows the column */
+body:not(:has(table[width]:not([class*="moz-header"]), td[width], center)) :is(img, video) { max-width: 100% !important; height: auto !important; }
+
+/* ---- 3. newsletters (everything else): untouched layout, small breathing room ---- */
+body:has(table[width]:not([class*="moz-header"]), td[width], center, table[bgcolor]) { margin: 0 !important; padding: 16px 12px 48px !important; }
+
+/* ---- 4. typography details (dark only) ---- */
+@media (prefers-color-scheme: dark) {
+  a:link, a:visited {
+    color: light-dark(LinkText, oklch(from AccentColor max(l, .74) c h));
+    text-decoration-thickness: 1px; text-underline-offset: 2px;
+    text-decoration-color: light-dark(currentColor, color-mix(in srgb, currentColor 40%, transparent));
+  }
+  a:hover { text-decoration-color: currentColor; }
+  blockquote[type="cite"] {
+    margin: 14px 0 !important; padding: 2px 0 2px 14px !important;
+    border-inline-start: 2px solid light-dark(#CCCCCC, #3A3833) !important;
+    color: light-dark(inherit, #A29D95) !important;
+  }
+  blockquote[type="cite"] blockquote[type="cite"] { border-inline-start-color: light-dark(#DDDDDD, #2C2B27) !important; }
+  .moz-cite-prefix { color: light-dark(inherit, #8E8982); font-size: 13px; margin-block-end: 6px; }
+  :is(.moz-signature, .moz-txt-sig) { color: light-dark(inherit, #8E8982) !important; font-size: 13px; }
+  pre:not(.moz-quote-pre), code {
+    font: 13px/1.55 "Cascadia Mono", Consolas, monospace;
+    background: light-dark(#F4F4F4, #1C1B19); border-radius: 10px;
+  }
+  pre:not(.moz-quote-pre) { padding: 12px 14px; white-space: pre-wrap; }
+  code { padding: 1px 5px; border-radius: 6px; }
+  hr { border: 0; block-size: 1px; background: light-dark(#DDD, #2C2B27); margin: 24px 0; }
+}

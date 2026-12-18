@@ -1,0 +1,53 @@
+{
+  "manifest_version": 2,
+  "name": "Zen Dark",
+  "version": "0.2.0",
+  "description": "Ruhiges Dark Theme für Thunderbird: wenig Linien, viel Raum, Hugeicons und ein Akzent in der Windows-Akzentfarbe.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "zen-dark@thunderbird-theme",
+      "strict_min_version": "128.0"
+    }
+  },
+  "theme_experiment": {
+    "stylesheet": "zen.css"
+  },
+  "theme": {
+    "colors": {
+      "frame": "#181816",
+      "frame_inactive": "#181816",
+      "tab_background_text": "#B8B2A9",
+      "tab_selected": "#272623",
+      "tab_text": "#E8E4DE",
+      "tab_line": "#181816",
+      "toolbar": "#181816",
+      "toolbar_text": "#E8E4DE",
+      "toolbar_field": "#201F1D",
+      "toolbar_field_text": "#E8E4DE",
+      "toolbar_field_border": "#201F1D",
+      "toolbar_field_focus": "#222120",
+      "toolbar_field_text_focus": "#E8E4DE",
+      "toolbar_top_separator": "#181816",
+      "toolbar_bottom_separator": "#181816",
+      "toolbar_vertical_separator": "#2C2B27",
+      "button_background_hover": "#222120",
+      "button_background_active": "#2C2B27",
+      "icons": "#B8B2A9",
+      "sidebar": "#181816",
+      "sidebar_text": "#E8E4DE",
+      "sidebar_border": "#181816",
+      "sidebar_highlight": "#272623",
+      "sidebar_highlight_text": "#E8E4DE",
+      "popup": "#201F1D",
+      "popup_text": "#E8E4DE",
+      "popup_border": "#2C2B27",
+      "popup_highlight": "#2C2B27",
+      "popup_highlight_text": "#E8E4DE",
+      "tab_background_separator": "#121211"
+    },
+    "properties": {
+      "color_scheme": "dark",
+      "content_color_scheme": "dark"
+    }
+  }
+}

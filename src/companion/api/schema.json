@@ -1,0 +1,7 @@
+[
+  {
+    "namespace": "zenPages",
+    "description": "Spielt das Zen-Dark-CSS in Thunderbird-Seiten ein, die ein Theme nicht erreicht (Einstellungen, Add-ons, Kontoeinstellungen, Dialoge).",
+    "functions": []
+  }
+]
