@@ -32,6 +32,15 @@ const CSP_DOCS = [
   "chrome://messenger-newsblog/content/am-newsblog.xhtml",
 ];
 
+// Termin/Aufgabe: Das Beschreibungsfeld ist ein eigenes Dokument, das
+// Thunderbird fest auf #2A2A2E setzt; das Theme allein erreicht es nicht
+const EVENT_URL = "chrome://calendar/content/calendar-item-iframe.xhtml";
+const EVENT_EDITOR_SHEET =
+  "data:text/css," +
+  encodeURIComponent(
+    'body { background-color: #201F1D !important; color: #E8E4DE !important; font: 14px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }'
+  );
+
 function themeActive() {
   return (
     Services.prefs.getStringPref("extensions.activeThemeID", "") === THEME_ID
@@ -217,6 +226,9 @@ var zenPages = class extends ExtensionCommon.ExtensionAPI {
       if ((doc.documentURI || "").startsWith("about:message")) {
         this.watchMessage(doc);
       }
+      if (doc.documentURI === EVENT_URL && themeActive()) {
+        this.styleEventEditor(doc);
+      }
       if (this.isCsp(doc)) {
         this.applyCsp(doc);
       }
@@ -312,6 +324,24 @@ var zenPages = class extends ExtensionCommon.ExtensionAPI {
         doc.__zenNavObs = obs;
       }
     }
+  }
+
+  styleEventEditor(doc) {
+    doc.defaultView?.addEventListener(
+      "load",
+      () => {
+        const win = doc.getElementById("item-description")?.contentWindow;
+        try {
+          win?.windowUtils.loadSheetUsingURIString(
+            EVENT_EDITOR_SHEET,
+            win.windowUtils.AUTHOR_SHEET
+          );
+        } catch (e) {
+          console.error("Zenbird: Terminbeschreibung", e);
+        }
+      },
+      { once: true }
+    );
   }
 
   watchPane(doc) {

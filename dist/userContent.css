@@ -16,10 +16,7 @@
   background-color: light-dark(Canvas, #141413) !important;
   scrollbar-color: light-dark(auto, #32302C) transparent;
   scrollbar-width: thin;
-  scrollbar-gutter: stable both-edges;   /* centre stays put when a classic scrollbar appears */
-}
-@media (prefers-color-scheme: dark) {
-  :root, html { background-color: #141413 !important; }
+  scrollbar-gutter: stable;
 }
 ::selection { background: color-mix(in srgb, AccentColor 35%, transparent); }
 
@@ -32,7 +29,7 @@ body:is(:has(> .moz-text-plain, > .moz-text-flowed),
   box-sizing: border-box;
   max-width: none !important;
   margin: 0 !important;
-  padding: 24px max(28px, calc(50% - 320px)) 72px !important;
+  padding: 24px max(24px, calc(100% - 664px)) 72px 24px !important;
   background: transparent !important;
   font-family: "Zen Inter", Inter, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;  /* not !important: sender fonts win */
   font-size: 15px;
@@ -48,7 +45,16 @@ body:is(:has(> .moz-text-plain, > .moz-text-flowed)) > :is(.moz-text-plain, .moz
 body:not(:has(table[width]:not([class*="moz-header"]), td[width], center)) :is(img, video) { max-width: 100% !important; height: auto !important; }
 
 /* ---- 3. newsletters (everything else): untouched layout, small breathing room ---- */
-body:has(table[width]:not([class*="moz-header"]), td[width], center, table[bgcolor]) { margin: 0 !important; padding: 16px 12px 48px !important; }
+body:has(table[width]:not([class*="moz-header"]), td[width], center, table[bgcolor]) { margin: 0 !important; padding: 16px 24px 48px !important; }
+/* linksbündig wie der Mail-Kopf: nur die äußeren Hüllen, das Innere bleibt */
+body > :is(div, center) > table,
+body > div > center > table,
+body > table,
+:is(body, body > div, body > center, body > div > center) > table[width="100%"] > tbody > tr > td > table,
+:is(body, body > div, body > center, body > div > center) > table[width="100%"] > tbody > tr > td > div > table,
+:is(body, body > div, body > center, body > div > center) > table[width="100%"] > tbody > tr > td > center > table {
+  margin-inline: 0 auto !important;
+}
 
 /* ---- 4. typography details (dark only) ---- */
 @media (prefers-color-scheme: dark) {
@@ -61,11 +67,11 @@ body:has(table[width]:not([class*="moz-header"]), td[width], center, table[bgcol
   blockquote[type="cite"] {
     margin: 14px 0 !important; padding: 2px 0 2px 14px !important;
     border-inline-start: 2px solid light-dark(#CCCCCC, #3A3833) !important;
-    color: light-dark(inherit, #A29D95) !important;
+    color: light-dark(currentColor, #A29D95) !important;
   }
   blockquote[type="cite"] blockquote[type="cite"] { border-inline-start-color: light-dark(#DDDDDD, #2C2B27) !important; }
-  .moz-cite-prefix { color: light-dark(inherit, #8E8982); font-size: 13px; margin-block-end: 6px; }
-  :is(.moz-signature, .moz-txt-sig) { color: light-dark(inherit, #8E8982) !important; font-size: 13px; }
+  .moz-cite-prefix { color: light-dark(currentColor, #8E8982); font-size: 13px; margin-block-end: 6px; }
+  :is(.moz-signature, .moz-txt-sig) { color: light-dark(currentColor, #8E8982) !important; font-size: 13px; }
   pre:not(.moz-quote-pre), code {
     font: 13px/1.55 "Cascadia Mono", Consolas, monospace;
     background: light-dark(#F4F4F4, #1C1B19); border-radius: 10px;
@@ -219,6 +225,29 @@ menulist,
 tree,
 treechildren {
   font-family: var(--zen-font-text) !important;
+}
+
+/* ═════════════ Mauszeiger ═════════════
+   Hand auf allem Klickbaren, normaler Pfeil auf Deaktiviertem.
+   Eingabefelder behalten den Textzeiger. */
+:where(button, a[href], summary, select, toolbarbutton, menulist, menuitem, menu, checkbox, radio, tab,
+  .text-link, [role="button"], [role="tab"], [role="switch"], [role="menuitem"], [role="option"], [role="treeitem"],
+  label:has(> input:is([type="checkbox"], [type="radio"])),
+  input:is([type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"], [type="color"], [type="range"], [type="file"]),
+  #folderTree .container, #threadTree .card-container, #threadTree tbody td, #cards .card-layout, #cards tbody td, #books li,
+  #categories > richlistitem, #accounttree li, #calendar-list li,
+  .header-recipient, mail-address-pill, .minimonth-day,
+  calendar-month-day-box-item, calendar-event-box, .multiday-event-listitem) {
+  cursor: pointer !important;
+}
+:where(toolbarbutton, button, menulist, menuitem, menu, checkbox, radio, tab, [role="option"], [role="treeitem"], .container, .card-container, #categories > richlistitem, #accounttree li)
+  :where(label, image, img, span, .toolbarbutton-text, .toolbarbutton-icon) {
+  cursor: inherit !important;
+}
+:is(button, select, input, toolbarbutton, menulist, menuitem, menu, checkbox, radio, tab):is(:disabled, [disabled]),
+[disabled] :is(button, toolbarbutton, menulist, checkbox, radio),
+label:has(> input:disabled) {
+  cursor: default !important;
 }
 
 /* Menüs & Popups
@@ -468,10 +497,11 @@ window,
   background-color: var(--zen-bg) !important;
   color: var(--zen-text) !important;
 }
-input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="image"], [type="button"], [type="submit"], [type="reset"], [type="file"]),
+/* :where(:root): nicht im Schatten-DOM, sonst bekommt die Suche als userChrome.css einen zweiten Rahmen */
+:where(:root) input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="image"], [type="button"], [type="submit"], [type="reset"], [type="file"]),
 textarea,
 search-textbox,
-html|input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="image"], [type="button"], [type="submit"], [type="reset"], [type="file"]) {
+:where(:root) html|input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="image"], [type="button"], [type="submit"], [type="reset"], [type="file"]) {
   background-color: var(--zen-surface) !important;
   border-color: var(--zen-line) !important;
   color: var(--zen-text) !important;
@@ -488,8 +518,7 @@ menulist {
   color: var(--zen-text) !important;
   border-radius: 8px !important;
 }
-/* Checkboxen und Radio-Buttons im Zen-Stil (Schalter/Toggles bleiben unberührt).
-   Ohne Bild-Erlaubnis (manche Dialoge) bleibt die Akzentfläche als Zeichen für „an“. */
+/* Checkboxen und Radio-Buttons im Zen-Stil (Schalter/Toggles bleiben unberührt). */
 input[type="checkbox"]:not(.toggle-checkbox),
 checkbox > .checkbox-check {
   appearance: none !important;
@@ -509,10 +538,13 @@ input[type="checkbox"]:not(.toggle-checkbox):indeterminate,
 checkbox[checked] > .checkbox-check {
   border-color: transparent !important;
   background-color: var(--zen-accent) !important;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2212%22 height=%2212%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22none%22 stroke=%22AccentColorText%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 stroke-width=%222.6%22 d=%22m5 14l3.5 3.5L19 6.5%22/%3E%3C/svg%3E") !important;
+  /* Häkchen aus zwei Verläufen: Bilder sind in manchen Dialogen gesperrt */
+  background-image:
+    linear-gradient(45deg, transparent 35%, AccentColorText 35% 65%, transparent 65%),
+    linear-gradient(135deg, transparent 41%, AccentColorText 41% 59%, transparent 59%) !important;
   background-repeat: no-repeat !important;
-  background-position: center !important;
-  background-size: 12px 12px !important;
+  background-position: 1.75px 5.75px, 4.5px 2.75px !important;
+  background-size: 4px 4px, 7px 7px !important;
   list-style-image: none !important;
 }
 input[type="radio"],
@@ -926,12 +958,12 @@ addon-card .addon.card,
   align-items: center !important;
 }
 #heading {
-  margin-inline-start: max(0px, calc((100cqw - 640px) / 2)) !important;
+  margin-inline-start: 0 !important;
   display: flex !important; align-items: baseline !important; gap: 10px !important;
 }
 #summarySubtitle { margin: 0 !important; }
 #content:has(#messageList) {
-  padding: 8px max(24px, calc((100% - 640px) / 2)) 40px !important;
+  padding: 8px max(24px, calc(100% - 664px)) 40px 24px !important;
 }
 #header-view-toolbar { gap: 2px !important; align-items: center !important; }
 #header-view-toolbar toolbarbutton,
@@ -963,6 +995,23 @@ addon-card .addon.card,
 #messageList li.starred .star { background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22%23F5B83D%22 stroke=%22%23F5B83D%22 stroke-linejoin=%22round%22 stroke-width=%221.75%22 d=%22M12.797 2.905c.458.665 1.15 1.803 1.854 3.14c.543 1.032.815 1.548 1.204 1.825c.39.276.957.361 2.092.531c1.573.236 2.734.491 3.4.654a.86.86 0 0 1 .65.845a.9.9 0 0 1-.236.611c-.697.767-1.412 1.573-2.29 2.45c-.866.864-1.299 1.296-1.446 1.765c-.147.47-.042 1.053.169 2.22a48 48 0 0 1 .498 3.476a.98.98 0 0 1-1.15 1.06c-.492-.124-1.623-.697-3.417-1.758c-1.053-.622-1.579-.932-2.126-.932s-1.072.31-2.125.932c-1.794 1.06-2.924 1.634-3.416 1.758a.98.98 0 0 1-1.15-1.06a48 48 0 0 1 .498-3.475c.21-1.168.316-1.752.169-2.22c-.147-.47-.58-.902-1.445-1.766c-.879-.877-1.594-1.683-2.29-2.45a.9.9 0 0 1-.238-.61c0-.4.263-.75.651-.846a39 39 0 0 1 3.4-.654c1.135-.17 1.703-.255 2.092-.531c.39-.277.66-.793 1.204-1.825c.703-1.337 1.396-2.475 1.854-3.14A.96.96 0 0 1 12 2.5a.96.96 0 0 1 .797.405%22/%3E%3C/svg%3E") !important; background-size: 14px !important; background-repeat: no-repeat !important; background-position: center !important; }
 #messageList li { border-radius: 14px !important; }
 #messageList ~ *, #info, #summaryFooter { color: var(--zen-muted) !important; font-size: 12px !important; }
+
+/* Über Thunderbird */
+#aboutDialogContainer {
+  --dialog-background: var(--zen-bg-deep) !important;
+  --client-box-background: var(--zen-bg) !important;
+  --dialog-box-color: var(--zen-text) !important;
+}
+
+   die Position zeigt die ausgewählte Karte */
+#threadTree, #threadTree:focus-visible, #threadTree > :focus-visible { outline: none !important; }
+
+/* Aufgeklappte Auswahllisten: gewählter Eintrag ruhig und lesbar statt Akzentblau mit grauer Schrift */
+:root menulist > menupopup > menuitem[selected]:not([_moz-menuactive]) {
+  background-color: var(--zen-ov-hover, #272623) !important;
+  color: var(--zen-text) !important;
+}
+:root menulist > menupopup > menuitem[selected] :is(label, .menu-text, .menu-iconic-text) { color: inherit !important; }
 
 :root {
   --zen-mask-pref-general: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22 viewBox=%220 0 24 24%22%3E%3Cg fill=%22none%22 stroke=%22black%22 stroke-width=%221.75%22%3E%3Cpath d=%22M15.5 12a3.5 3.5 0 1 1-7 0a3.5 3.5 0 0 1 7 0Z%22/%3E%3Cpath stroke-linecap=%22round%22 d=%22M21.011 14.097c.522-.141.783-.212.886-.346c.103-.135.103-.351.103-.784v-1.934c0-.433 0-.65-.103-.784s-.364-.205-.886-.345c-1.95-.526-3.171-2.565-2.668-4.503c.139-.533.208-.8.142-.956s-.256-.264-.635-.479l-1.725-.98c-.372-.21-.558-.316-.725-.294s-.356.21-.733.587c-1.459 1.455-3.873 1.455-5.333 0c-.377-.376-.565-.564-.732-.587c-.167-.022-.353.083-.725.295l-1.725.979c-.38.215-.57.323-.635.48c-.066.155.003.422.141.955c.503 1.938-.718 3.977-2.669 4.503c-.522.14-.783.21-.886.345S2 10.6 2 11.033v1.934c0 .433 0 .65.103.784s.364.205.886.346c1.95.526 3.171 2.565 2.668 4.502c-.139.533-.208.8-.142.956s.256.264.635.48l1.725.978c.372.212.558.317.725.295s.356-.21.733-.587c1.46-1.457 3.876-1.457 5.336 0c.377.376.565.564.732.587c.167.022.353-.083.726-.295l1.724-.979c.38-.215.57-.323.635-.48s-.003-.422-.141-.955c-.504-1.937.716-3.976 2.666-4.502Z%22/%3E%3C/g%3E%3C/svg%3E");

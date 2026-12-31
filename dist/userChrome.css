@@ -1,6 +1,6 @@
 /*
   Zenbird – Thunderbird Theme
-  Version 0.2.0 · geprüft mit Thunderbird 162 (Release)
+  Version 0.2.1 · geprüft mit Thunderbird 162 (Release)
 
   ALS userChrome.css: zusammen mit userContent.css in den Ordner <Profil>/chrome/
   legen, in der Konfiguration „toolkit.legacyUserProfileCustomizations.stylesheets“
@@ -163,6 +163,29 @@ menulist,
 tree,
 treechildren {
   font-family: var(--zen-font-text) !important;
+}
+
+/* ═════════════ Mauszeiger ═════════════
+   Hand auf allem Klickbaren, normaler Pfeil auf Deaktiviertem.
+   Eingabefelder behalten den Textzeiger. */
+:where(button, a[href], summary, select, toolbarbutton, menulist, menuitem, menu, checkbox, radio, tab,
+  .text-link, [role="button"], [role="tab"], [role="switch"], [role="menuitem"], [role="option"], [role="treeitem"],
+  label:has(> input:is([type="checkbox"], [type="radio"])),
+  input:is([type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"], [type="color"], [type="range"], [type="file"]),
+  #folderTree .container, #threadTree .card-container, #threadTree tbody td, #cards .card-layout, #cards tbody td, #books li,
+  #categories > richlistitem, #accounttree li, #calendar-list li,
+  .header-recipient, mail-address-pill, .minimonth-day,
+  calendar-month-day-box-item, calendar-event-box, .multiday-event-listitem) {
+  cursor: pointer !important;
+}
+:where(toolbarbutton, button, menulist, menuitem, menu, checkbox, radio, tab, [role="option"], [role="treeitem"], .container, .card-container, #categories > richlistitem, #accounttree li)
+  :where(label, image, img, span, .toolbarbutton-text, .toolbarbutton-icon) {
+  cursor: inherit !important;
+}
+:is(button, select, input, toolbarbutton, menulist, menuitem, menu, checkbox, radio, tab):is(:disabled, [disabled]),
+[disabled] :is(button, toolbarbutton, menulist, checkbox, radio),
+label:has(> input:disabled) {
+  cursor: default !important;
 }
 
 /* ═════════════ Hauptfenster (messenger.xhtml) ═════════════ */
@@ -394,7 +417,7 @@ unified-toolbar,
   transition: opacity 0.2s ease, transform 0.2s ease !important;
 }
 #messengerWindow #status-bar:has(
-  #statusText:not([value=""]),
+  #statusText:not([value=""], [value="Fertig"], [value="Done"]),
   #statusbar-progresspanel:not([hidden]),
   #quotaPanel:not([hidden]),
   #offline-status[offline],
@@ -701,10 +724,11 @@ window,
   background-color: var(--zen-bg) !important;
   color: var(--zen-text) !important;
 }
-input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="image"], [type="button"], [type="submit"], [type="reset"], [type="file"]),
+/* :where(:root): nicht im Schatten-DOM, sonst bekommt die Suche als userChrome.css einen zweiten Rahmen */
+:where(:root) input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="image"], [type="button"], [type="submit"], [type="reset"], [type="file"]),
 textarea,
 search-textbox,
-html|input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="image"], [type="button"], [type="submit"], [type="reset"], [type="file"]) {
+:where(:root) html|input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="image"], [type="button"], [type="submit"], [type="reset"], [type="file"]) {
   background-color: var(--zen-surface) !important;
   border-color: var(--zen-line) !important;
   color: var(--zen-text) !important;
@@ -721,8 +745,7 @@ menulist {
   color: var(--zen-text) !important;
   border-radius: 8px !important;
 }
-/* Checkboxen und Radio-Buttons im Zen-Stil (Schalter/Toggles bleiben unberührt).
-   Ohne Bild-Erlaubnis (manche Dialoge) bleibt die Akzentfläche als Zeichen für „an“. */
+/* Checkboxen und Radio-Buttons im Zen-Stil (Schalter/Toggles bleiben unberührt). */
 input[type="checkbox"]:not(.toggle-checkbox),
 checkbox > .checkbox-check {
   appearance: none !important;
@@ -742,10 +765,13 @@ input[type="checkbox"]:not(.toggle-checkbox):indeterminate,
 checkbox[checked] > .checkbox-check {
   border-color: transparent !important;
   background-color: var(--zen-accent) !important;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2212%22 height=%2212%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22none%22 stroke=%22AccentColorText%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 stroke-width=%222.6%22 d=%22m5 14l3.5 3.5L19 6.5%22/%3E%3C/svg%3E") !important;
+  /* Häkchen aus zwei Verläufen: Bilder sind in manchen Dialogen gesperrt */
+  background-image:
+    linear-gradient(45deg, transparent 35%, AccentColorText 35% 65%, transparent 65%),
+    linear-gradient(135deg, transparent 41%, AccentColorText 41% 59%, transparent 59%) !important;
   background-repeat: no-repeat !important;
-  background-position: center !important;
-  background-size: 12px 12px !important;
+  background-position: 1.75px 5.75px, 4.5px 2.75px !important;
+  background-size: 4px 4px, 7px 7px !important;
   list-style-image: none !important;
 }
 input[type="radio"],
@@ -2297,7 +2323,7 @@ body:has(#folderPaneContext[open="true"]) #paneLayout[zen-rail]:not([zen-folders
 #msgcomposeWindow[zen-embedded] { border-start-start-radius: 20px; overflow: clip; }
 /* Kopf und Formatleiste in die Leserspalte */
 #msgcomposeWindow :is(#MsgHeadersToolbar, #FormatToolbox) {
-  justify-self: center !important;
+  justify-self: start !important;
   inline-size: min(100%, var(--zc-col)) !important;
   box-sizing: border-box !important;
   padding-inline: var(--zc-pad) !important;
@@ -2708,14 +2734,14 @@ body:has(#folderPaneContext[open="true"]) #paneLayout[zen-rail]:not([zen-folders
   border-radius: 4px !important;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, .22), 0 0 0 3px var(--zen-bg) !important;
 }
-#msgcomposeWindow #TextColorButton       { margin: 1px 0 0 1px !important; }
-#msgcomposeWindow #BackgroundColorButton { margin: 7px 0 0 7px !important; }
+#msgcomposeWindow #ColorButtons #TextColorButton       { margin: 1px 0 0 1px !important; }
+#msgcomposeWindow #ColorButtons #BackgroundColorButton { margin: 7px 0 0 7px !important; }
 #msgcomposeWindow #color-buttons-container:hover .color-button { box-shadow: 0 0 0 1px rgba(255,255,255,.4), 0 0 0 3px var(--zen-raised) !important; }
 
 /* — 2.7 zen.css – Anhänge und untere Hinweise (Punkt 16) — */
 #msgcomposeWindow #attachmentSplitter { background: transparent !important; border: none !important; }
 #msgcomposeWindow #attachmentArea {
-  justify-self: center !important;
+  justify-self: start !important;
   inline-size: min(100%, var(--zc-col)) !important;
   box-sizing: border-box !important;
   padding: 0 var(--zc-pad) 12px !important;
@@ -2780,7 +2806,7 @@ body:has(#folderPaneContext[open="true"]) #paneLayout[zen-rail]:not([zen-folders
 #msgcomposeWindow #composeToolbar2 {
   inline-size: min(100%, var(--zc-col)) !important;
   box-sizing: border-box !important;
-  margin-inline: auto !important;
+  margin-inline: 0 auto !important;
   padding-inline: var(--zc-pad) var(--zc-pad) !important;
 }
 /* Formatleiste in einer Zeile */
@@ -2815,7 +2841,7 @@ body:has(#folderPaneContext[open="true"]) #paneLayout[zen-rail]:not([zen-folders
   --zen-ov-selected: #272623;          /* = --zen-raised */
   --zen-focus-ring: 0 0 0 2px var(--zen-accent-ink);
   --zen-ease: cubic-bezier(.2, 0, 0, 1);
-  /* reading column – shared by header and body */
+  /* reading column – linksbündig, shared by header and body */
   --zen-col: 640px;
   --zen-gutter: 28px;
 }
@@ -2841,7 +2867,7 @@ body:has(#folderPaneContext[open="true"]) #paneLayout[zen-rail]:not([zen-folders
   align-items: center !important;
   column-gap: 2px !important;
   row-gap: 0 !important;
-  padding: 12px max(var(--zen-gutter), calc(50% - var(--zen-col) / 2)) 0 !important;
+  padding: 12px var(--zen-gutter) 0 !important;
   max-block-size: none !important;
   overflow: visible !important;
   border: none !important;
@@ -3071,14 +3097,14 @@ body:has(#folderPaneContext[open="true"]) #paneLayout[zen-rail]:not([zen-folders
   padding-inline: 28px 20px !important;
 }
 #messageHeader:not([zen-compact]) :is(#expandedsubjectRow, #expandedfromRow) {
-  margin-inline: max(0px, calc((100% - var(--zen-col)) / 2)) !important;
+  margin-inline: 0 max(0px, calc(100% - var(--zen-col))) !important;
 }
 #messageHeader:not([zen-compact]) #expandedtoRow > .header-row-grow,
 #messageHeader:not([zen-compact]) > .message-header-row:not(#headerSenderToolbarContainer, #headerSubjectSecurityContainer, #expandedtoRow) {
-  margin-inline: calc(max(0px, (100% - var(--zen-col)) / 2) + 44px) max(0px, calc((100% - var(--zen-col)) / 2)) !important;
+  margin-inline: 44px max(0px, calc(100% - var(--zen-col))) !important;
 }
 #messageHeader:not([zen-compact])::after {
-  margin-inline: max(0px, calc((100% - var(--zen-col)) / 2)) !important;
+  margin-inline: 0 max(0px, calc(100% - var(--zen-col))) !important;
 }
 #header-view-toolbox { margin: 0 !important; }
 
@@ -3109,7 +3135,7 @@ vcard-n :is(#n-list-component-firstname, #n-list-component-lastname) input { min
    alles auf einer Mittellinie */
 #messageHeader { container-type: inline-size !important; }
 #messageHeader:not([zen-compact]) :is(#dateLabel, #dateLabelSubject:not([hidden])) {
-  margin-inline-start: max(0px, calc((100cqw - var(--zen-col)) / 2)) !important;
+  margin-inline-start: 0 !important;
 }
 #messageHeader :is(#dateLabel, #dateLabelSubject, #buttonsBox, #header-view-toolbox) {
   align-self: center !important;
@@ -3120,7 +3146,7 @@ vcard-n :is(#n-list-component-firstname, #n-list-component-lastname) input { min
    Werkzeuge rechts eng gruppiert, Formatleiste ohne Einzug */
 #msgcomposeWindow #composeToolbar2 { container-type: inline-size !important; gap: 2px !important; }
 #msgcomposeWindow #zenComposeTitle {
-  margin-inline-start: max(0px, calc((100cqw + 44px - var(--zc-col)) / 2)) !important;
+  margin-inline-start: 0 !important;
 }
 #msgcomposeWindow #composeToolbar2 > :is(toolbarbutton, toolbaritem) { margin-inline: 0 !important; }
 #msgcomposeWindow #composeToolbar2 toolbarbutton[type="menu-button"],
@@ -3279,7 +3305,7 @@ body:not(:has(#mailButton.current)) #unifiedToolbarContent::before {
 /* P1-7 kompakter Kopf: Avatar und Betreff in der Lesespalte */
 #messageHeader[zen-compact] #expandedfromRow {
   inline-size: max-content !important;
-  margin-inline-start: max(0px, calc((100cqw - var(--zen-col)) / 2)) !important;
+  margin-inline-start: 0 !important;
 }
 #messageHeader[zen-compact] #expandedfromBox :is(.recipients-list, .header-recipient) {
   inline-size: max-content !important;
@@ -3398,7 +3424,7 @@ panelview .subviewbutton { border-radius: 6px !important; }
 #task-tree-filtergroup radio[selected] { background-color: var(--zen-raised) !important; color: var(--zen-text) !important; }
 
 /* P2-12 Kontaktansicht in der Spalte */
-#viewContact { max-inline-size: 640px !important; margin-inline: auto !important; }
+#viewContact { box-sizing: border-box !important; inline-size: min(100%, 682px) !important; max-inline-size: none !important; margin-inline: auto !important; }
 #viewContact a { color: var(--zen-accent-ink) !important; text-decoration: none !important; }
 
 /* P3-12 Listen-Scrollbalken nur bei Hover */
@@ -3415,6 +3441,107 @@ img.contact-photo[src*="icons/new/compact/user.svg"],
   stroke: var(--zen-accent-ink) !important;
   background-color: var(--zen-accent-soft) !important;
 }
+
+/* ═════════════ Designprüfung 4 ═════════════ */
+/* Schmaler Vorschaubereich: Formatleiste bricht um, statt alles nach rechts
+   aus dem Bild zu schieben */
+@media (max-width: 720px) {
+  #msgcomposeWindow #FormatToolbar { flex-wrap: wrap !important; }
+}
+#msgcomposeWindow :is(#MsgHeadersToolbar, #FormatToolbox, #messageArea) { min-inline-size: 0 !important; }
+
+/* Kompakter Mail-Kopf: Betreff direkt neben dem Avatar */
+#messageHeader[zen-compact] :is(#expandedfromRow, #expandedfromBox, #expandedfromBox .recipients-list, #expandedfromBox .header-recipient) {
+  inline-size: 24px !important;
+  min-inline-size: 0 !important;
+}
+
+/* Kalender: Hinweis über der Terminsuche nicht zusammendrücken */
+#calendar-deactivated-notification-location-events { flex: none !important; }
+
+/* Listen-Kopf: Knöpfe nicht zusammendrücken, wenn zusätzlich „x ausgewählt“ steht */
+#threadPaneHeaderBar :is(button, .list-header-bar-container-end) { flex: none !important; }
+#threadPaneHeaderBar .list-header-bar-container-start { min-inline-size: 0 !important; }
+
+/* „Mehr“ bei den Empfängern: leise statt Akzentfläche */
+.show-more-recipients {
+  border: none !important;
+  border-radius: 8px !important;
+  background-color: var(--zen-raised) !important;
+  color: var(--zen-text-2) !important;
+  font-weight: 500 !important;
+  text-transform: none !important;
+}
+.show-more-recipients:hover { background-color: var(--zen-hover) !important; color: var(--zen-text) !important; }
+
+/* Kontozentrale: unsichtbare Hinweise dürfen keinen Querbalken erzeugen */
+#accountCentral .account-description { inline-size: auto !important; inset-inline-end: 30px !important; }
+#accountCentral .account-central-header { border-radius: 14px !important; }
+
+/* Kontakt bearbeiten: Textknöpfe in der lesbaren Akzentfarbe */
+.add-property-button { color: var(--zen-accent-ink) !important; }
+
+/* Kalender: Datum darf umbrechen, die Kalenderwoche bleibt lesbar */
+#calendarViewHeader :is(#calendarWeek, #calendarControlBarMenu) { flex: none !important; }
+#viewToggle .calview-toggle-item { padding-inline: 11px !important; white-space: nowrap !important; }
+#calendarDisplayBox .day-column-today .day-column-heading { color: var(--zen-accent-ink) !important; }
+
+/* Dialoge: Listen und Felder in den Flächenfarben des Themes */
+#filterList,
+#searchTermList,
+#activityView,
+#event-grid-tabbox richlistbox {
+  border: 1px solid var(--zen-line) !important;
+  border-radius: 10px !important;
+  background-color: var(--zen-surface) !important;
+}
+
+/* Termin und Aufgabe bearbeiten */
+:is(#calendar-event-window, #calendar-task-window) :is(#status-bar, .statusbar) {
+  border: none !important;
+  background-color: var(--zen-bg-deep) !important;
+  color: var(--zen-text-2) !important;
+}
+#folderPropTabBox tabs,
+#event-grid-tabs { gap: 4px !important; border: none !important; }
+#folderPropTabBox tab,
+#event-grid-tabs tab {
+  appearance: none !important;
+  border: none !important;
+  border-radius: 10px !important;
+  padding: 5px 12px !important;
+  background-color: transparent !important;
+  color: var(--zen-text-2) !important;
+}
+#folderPropTabBox tab:hover,
+#event-grid-tabs tab:hover { background-color: var(--zen-hover) !important; }
+#folderPropTabBox tab[selected],
+#event-grid-tabs tab[selected] { background-color: var(--zen-raised) !important; color: var(--zen-text) !important; }
+#event-grid-tab-vbox,
+#event-grid-tab-box-row,
+#event-grid-tabpanel-description { min-block-size: 0 !important; }
+#item-description {
+  block-size: 0 !important;
+  min-block-size: 60px !important;
+  border: 1px solid var(--zen-line) !important;
+  border-radius: 10px !important;
+  background-color: var(--zen-surface) !important;
+}
+:is(#calendar-event-dialog-inner, #calendar-task-dialog-inner) menulist[is="menulist-editable"]::part(text-input) {
+  border-color: var(--zen-line) !important;
+  background-color: var(--zen-surface) !important;
+}
+
+/* Fokusrahmen der ganzen Liste erscheint nur als abgeschnittene Linie oben;
+   die Position zeigt die ausgewählte Karte */
+#threadTree, #threadTree:focus-visible, #threadTree > :focus-visible { outline: none !important; }
+
+/* Aufgeklappte Auswahllisten: gewählter Eintrag ruhig und lesbar statt Akzentblau mit grauer Schrift */
+:root menulist > menupopup > menuitem[selected]:not([_moz-menuactive]) {
+  background-color: var(--zen-ov-hover, #272623) !important;
+  color: var(--zen-text) !important;
+}
+:root menulist > menupopup > menuitem[selected] :is(label, .menu-text, .menu-iconic-text) { color: inherit !important; }
 /* ═════════════ Icons: Hugeicons (MIT-Lizenz, https://hugeicons.com) ═════════════
    Alle Thunderbird-Icon-Variablen (--icon-…) werden durch Hugeicons (Stroke Rounded)
    ersetzt – in Menüs, Symbolleisten, Ordnern, Kalender, Adressbuch, Verfassen.
@@ -3991,9 +4118,6 @@ img.contact-photo[src*="icons/new/compact/user.svg"],
 :root:not([windowtype="mail:accountcentral"], [windowtype="msgcompose"]) menuitem[checked]:not([checked="false"]) > .menu-iconic-left > .menu-iconic-icon,
 :root:not([windowtype="mail:accountcentral"], [windowtype="msgcompose"]) menuitem[checked]:not([checked="false"]) img.menu-icon {
   content: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22none%22 stroke=%22oklch%28from AccentColor max%28l, 0.74%29 c h%29%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 stroke-width=%221.75%22 d=%22m5 14l3.5 3.5L19 6.5%22/%3E%3C/svg%3E") !important;
-}
-:root:not([windowtype="mail:accountcentral"], [windowtype="msgcompose"]) #noConvBox {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22 viewBox=%220 0 24 24%22%3E%3Cg fill=%22none%22 stroke=%22%238E8982%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 stroke-width=%221.75%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%2210%22/%3E%3Cpath d=%22M12 16v-4m.125-3.75H12m.25 0a.25.25 0 1 0-.5 0a.25.25 0 0 0 .5 0%22/%3E%3C/g%3E%3C/svg%3E") !important;
 }
 /* Bereichsleiste: Icons als Maske, Farbe = Textfarbe des Buttons */
 :root {

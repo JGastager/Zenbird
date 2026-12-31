@@ -1,6 +1,6 @@
 {
   "name": "zenbird",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "Zenbird – a calm dark theme for Thunderbird, plus a companion add-on",
   "license": "MIT",

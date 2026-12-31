@@ -25,8 +25,8 @@ You need two files from [`dist/`](dist/). Install both: the companion only style
 
 | File | What it is |
 | --- | --- |
-| [`Zenbird-0.2.0.xpi`](dist/Zenbird-0.2.0.xpi) | the theme |
-| [`Zenbird-Ergaenzung-0.2.0.xpi`](dist/Zenbird-Ergaenzung-0.2.0.xpi) | the companion add-on |
+| [`Zenbird-0.2.1.xpi`](dist/Zenbird-0.2.1.xpi) | the theme |
+| [`Zenbird-Ergaenzung-0.2.1.xpi`](dist/Zenbird-Ergaenzung-0.2.1.xpi) | the companion add-on |
 
 German menu names are in brackets.
 
@@ -44,8 +44,8 @@ Open each file on GitHub and choose *Download raw file*. If Firefox tries to ins
 
 1. In Thunderbird, open the menu **≡ → Add-ons and Themes** (*Add-ons und Themes*).
 2. Click the gear at the top of the page, then **Install Add-on From File…** (*Add-on aus Datei installieren…*).
-3. Choose `Zenbird-0.2.0.xpi` and confirm with **Add** (*Hinzufügen*). The theme becomes active right away.
-4. Repeat steps 2 and 3 with `Zenbird-Ergaenzung-0.2.0.xpi`.
+3. Choose `Zenbird-0.2.1.xpi` and confirm with **Add** (*Hinzufügen*). The theme becomes active right away.
+4. Repeat steps 2 and 3 with `Zenbird-Ergaenzung-0.2.1.xpi`.
 
 For the companion, Thunderbird warns that the add-on gets **full access to Thunderbird and your computer**. This is expected: the companion is an *experiment* add-on, because normal add-ons cannot restyle settings, dialogs or the compose window. The source is in [`src/companion/`](src/companion/). If you don't want to grant this, install only the theme.
 
@@ -76,7 +76,7 @@ This switches off **all** custom `userChrome.css` and `userContent.css` styles, 
 | A donation pop-up covers *Add-ons and Themes* in the settings sidebar | Close the pop-up with its **×**. |
 | Zenbird is installed, but nothing looks different | Under *Add-ons and Themes → Themes*, click *Enable* (*Aktivieren*) next to Zenbird. |
 | The main window looks right, but settings and mail content don't | Install or enable **Zenbird – Ergänzung**. It does nothing while a different theme is active. |
-| Both *Zen Dark* and *Zenbird* are listed | Remove the two *Zen Dark* entries. |
+| Both *Zen Dark* and *Zenbird* are listed | Remove the two *Zen Dark* entries, then restart Thunderbird. Until the restart, the button that expands the folder rail can be missing. |
 | A mail still has a white background | Newsletters and other designed mails can bring their own background. If the mail is shown in its light original, try the sun/moon button in the message header. |
 | After a restart, Thunderbird asks to become the default app | This comes from Thunderbird, not from Zenbird. *Skip Integration* (*Integration überspringen*) changes nothing. |
 

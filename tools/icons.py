@@ -161,7 +161,6 @@ out.append(":root {\n  --zen-icon-search-15: "+svg("huge:search-01",MUTED,15)+";
 out.append(":root {\n  --zen-icon-moon: "+svg("moon",TEXT2,18)+";\n  --zen-icon-sun: "+svg("sun",TEXT,18)+";\n}")
 out.append("/* Häkchen in Menüs */")
 out.append(scope('menuitem[checked]:not([checked="false"]) > .menu-icon,\nmenuitem[checked]:not([checked="false"]) > .menu-iconic-left > .menu-iconic-icon,\nmenuitem[checked]:not([checked="false"]) img.menu-icon')+" {\n  content: "+svg('check',ACC,16)+" !important;\n}")
-out.append(scope('#noConvBox')+" {\n  background-image: "+svg('info',MUTED,24)+" !important;\n}")
 SP={'mail':'mail','addressBook':'book-user','calendar':'calendar','tasks':'list-checks',
     'chat':'message-circle','settings':'sliders-horizontal','collapse':'huge:panel-left-open'}
 out.append("/* Bereichsleiste: Icons als Maske, Farbe = Textfarbe des Buttons */")

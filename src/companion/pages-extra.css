@@ -346,12 +346,12 @@ addon-card .addon.card,
   align-items: center !important;
 }
 #heading {
-  margin-inline-start: max(0px, calc((100cqw - 640px) / 2)) !important;
+  margin-inline-start: 0 !important;
   display: flex !important; align-items: baseline !important; gap: 10px !important;
 }
 #summarySubtitle { margin: 0 !important; }
 #content:has(#messageList) {
-  padding: 8px max(24px, calc((100% - 640px) / 2)) 40px !important;
+  padding: 8px max(24px, calc(100% - 664px)) 40px 24px !important;
 }
 #header-view-toolbar { gap: 2px !important; align-items: center !important; }
 #header-view-toolbar toolbarbutton,
@@ -383,3 +383,20 @@ addon-card .addon.card,
 #messageList li.starred .star { background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22%23F5B83D%22 stroke=%22%23F5B83D%22 stroke-linejoin=%22round%22 stroke-width=%221.75%22 d=%22M12.797 2.905c.458.665 1.15 1.803 1.854 3.14c.543 1.032.815 1.548 1.204 1.825c.39.276.957.361 2.092.531c1.573.236 2.734.491 3.4.654a.86.86 0 0 1 .65.845a.9.9 0 0 1-.236.611c-.697.767-1.412 1.573-2.29 2.45c-.866.864-1.299 1.296-1.446 1.765c-.147.47-.042 1.053.169 2.22a48 48 0 0 1 .498 3.476a.98.98 0 0 1-1.15 1.06c-.492-.124-1.623-.697-3.417-1.758c-1.053-.622-1.579-.932-2.126-.932s-1.072.31-2.125.932c-1.794 1.06-2.924 1.634-3.416 1.758a.98.98 0 0 1-1.15-1.06a48 48 0 0 1 .498-3.475c.21-1.168.316-1.752.169-2.22c-.147-.47-.58-.902-1.445-1.766c-.879-.877-1.594-1.683-2.29-2.45a.9.9 0 0 1-.238-.61c0-.4.263-.75.651-.846a39 39 0 0 1 3.4-.654c1.135-.17 1.703-.255 2.092-.531c.39-.277.66-.793 1.204-1.825c.703-1.337 1.396-2.475 1.854-3.14A.96.96 0 0 1 12 2.5a.96.96 0 0 1 .797.405%22/%3E%3C/svg%3E") !important; background-size: 14px !important; background-repeat: no-repeat !important; background-position: center !important; }
 #messageList li { border-radius: 14px !important; }
 #messageList ~ *, #info, #summaryFooter { color: var(--zen-muted) !important; font-size: 12px !important; }
+
+/* Über Thunderbird */
+#aboutDialogContainer {
+  --dialog-background: var(--zen-bg-deep) !important;
+  --client-box-background: var(--zen-bg) !important;
+  --dialog-box-color: var(--zen-text) !important;
+}
+
+   die Position zeigt die ausgewählte Karte */
+#threadTree, #threadTree:focus-visible, #threadTree > :focus-visible { outline: none !important; }
+
+/* Aufgeklappte Auswahllisten: gewählter Eintrag ruhig und lesbar statt Akzentblau mit grauer Schrift */
+:root menulist > menupopup > menuitem[selected]:not([_moz-menuactive]) {
+  background-color: var(--zen-ov-hover, #272623) !important;
+  color: var(--zen-text) !important;
+}
+:root menulist > menupopup > menuitem[selected] :is(label, .menu-text, .menu-iconic-text) { color: inherit !important; }

@@ -7,7 +7,7 @@ body {
   /* gleiche Spalte wie Reader und Kopf: 640 + 2 × 28 */
   max-width: 696px;
   box-sizing: border-box;
-  margin: 0 auto !important;
+  margin: 0 !important;
   padding: 20px 28px 64px !important;
   min-height: 100vh;
   background: transparent !important;

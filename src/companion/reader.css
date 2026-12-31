@@ -15,10 +15,7 @@
   background-color: light-dark(Canvas, #141413) !important;
   scrollbar-color: light-dark(auto, #32302C) transparent;
   scrollbar-width: thin;
-  scrollbar-gutter: stable both-edges;   /* centre stays put when a classic scrollbar appears */
-}
-@media (prefers-color-scheme: dark) {
-  :root, html { background-color: #141413 !important; }
+  scrollbar-gutter: stable;
 }
 ::selection { background: color-mix(in srgb, AccentColor 35%, transparent); }
 
@@ -31,7 +28,7 @@ body:is(:has(> .moz-text-plain, > .moz-text-flowed),
   box-sizing: border-box;
   max-width: none !important;
   margin: 0 !important;
-  padding: 24px max(28px, calc(50% - 320px)) 72px !important;
+  padding: 24px max(24px, calc(100% - 664px)) 72px 24px !important;
   background: transparent !important;
   font-family: "Zen Inter", Inter, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;  /* not !important: sender fonts win */
   font-size: 15px;
@@ -47,7 +44,16 @@ body:is(:has(> .moz-text-plain, > .moz-text-flowed)) > :is(.moz-text-plain, .moz
 body:not(:has(table[width]:not([class*="moz-header"]), td[width], center)) :is(img, video) { max-width: 100% !important; height: auto !important; }
 
 /* ---- 3. newsletters (everything else): untouched layout, small breathing room ---- */
-body:has(table[width]:not([class*="moz-header"]), td[width], center, table[bgcolor]) { margin: 0 !important; padding: 16px 12px 48px !important; }
+body:has(table[width]:not([class*="moz-header"]), td[width], center, table[bgcolor]) { margin: 0 !important; padding: 16px 24px 48px !important; }
+/* linksbündig wie der Mail-Kopf: nur die äußeren Hüllen, das Innere bleibt */
+body > :is(div, center) > table,
+body > div > center > table,
+body > table,
+:is(body, body > div, body > center, body > div > center) > table[width="100%"] > tbody > tr > td > table,
+:is(body, body > div, body > center, body > div > center) > table[width="100%"] > tbody > tr > td > div > table,
+:is(body, body > div, body > center, body > div > center) > table[width="100%"] > tbody > tr > td > center > table {
+  margin-inline: 0 auto !important;
+}
 
 /* ---- 4. typography details (dark only) ---- */
 @media (prefers-color-scheme: dark) {
@@ -60,11 +66,11 @@ body:has(table[width]:not([class*="moz-header"]), td[width], center, table[bgcol
   blockquote[type="cite"] {
     margin: 14px 0 !important; padding: 2px 0 2px 14px !important;
     border-inline-start: 2px solid light-dark(#CCCCCC, #3A3833) !important;
-    color: light-dark(inherit, #A29D95) !important;
+    color: light-dark(currentColor, #A29D95) !important;
   }
   blockquote[type="cite"] blockquote[type="cite"] { border-inline-start-color: light-dark(#DDDDDD, #2C2B27) !important; }
-  .moz-cite-prefix { color: light-dark(inherit, #8E8982); font-size: 13px; margin-block-end: 6px; }
-  :is(.moz-signature, .moz-txt-sig) { color: light-dark(inherit, #8E8982) !important; font-size: 13px; }
+  .moz-cite-prefix { color: light-dark(currentColor, #8E8982); font-size: 13px; margin-block-end: 6px; }
+  :is(.moz-signature, .moz-txt-sig) { color: light-dark(currentColor, #8E8982) !important; font-size: 13px; }
   pre:not(.moz-quote-pre), code {
     font: 13px/1.55 "Cascadia Mono", Consolas, monospace;
     background: light-dark(#F4F4F4, #1C1B19); border-radius: 10px;
