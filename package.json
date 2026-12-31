@@ -5,7 +5,7 @@
   "description": "Zenbird – a calm dark theme for Thunderbird, plus a companion add-on",
   "license": "MIT",
   "scripts": {
-    "build": "python3 tools/build.py"
+    "build": "node tools/build.js"
   },
   "devDependencies": {
     "@iconify-json/hugeicons": "^1.2.37"

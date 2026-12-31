@@ -2,7 +2,7 @@
 """Zenbird build: creates the two add-ons and the userChrome/userContent files in dist/.
 
   npm install          # once: Hugeicons (Iconify JSON)
-  python3 tools/build.py
+  npm run build        # or: python tools/build.py
 
 dist/
   Zenbird-<version>.xpi              theme (theme_experiment stylesheet)
@@ -12,8 +12,10 @@ dist/
 import hashlib, json, os, shutil, subprocess, sys, zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC, TOOLS, BUILD, DIST = (os.path.join(ROOT, d) for d in ('src', 'tools', 'build', 'dist'))
+SRC, TOOLS, BUILD = (os.path.join(ROOT, d) for d in ('src', 'tools', 'build'))
+DIST = os.path.join(BUILD, 'dist')  # copied to dist/ once everything has worked
 os.environ['ZENBIRD_ROOT'] = ROOT
+os.environ['PYTHONUTF8'] = '1'  # the helper scripts read and write UTF-8, also on Windows
 
 
 def read(p):
@@ -23,7 +25,7 @@ def read(p):
 
 def write(p, s):
     os.makedirs(os.path.dirname(p), exist_ok=True)
-    with open(p, 'w', encoding='utf-8') as f:
+    with open(p, 'w', encoding='utf-8', newline='\n') as f:
         f.write(s)
 
 
@@ -35,8 +37,11 @@ def sha(*parts):
 
 
 def py(script, *args):
-    return subprocess.run([sys.executable, os.path.join(TOOLS, script), *args],
-                          capture_output=True, text=True, check=True).stdout
+    r = subprocess.run([sys.executable, os.path.join(TOOLS, script), *args],
+                       capture_output=True, encoding='utf-8')
+    if r.returncode:
+        sys.exit(f'{r.stderr}\n{script} failed, dist/ was not changed.')
+    return r.stdout
 
 
 def zipdir(folder, target):
@@ -51,8 +56,6 @@ if not os.path.exists(os.path.join(ROOT, 'node_modules/@iconify-json/hugeicons/i
     sys.exit('Hugeicons missing – run "npm install" first.')
 
 shutil.rmtree(BUILD, ignore_errors=True)
-shutil.rmtree(DIST, ignore_errors=True)
-os.makedirs(BUILD)
 os.makedirs(DIST)
 
 # 1) Icons and full theme stylesheet
@@ -125,6 +128,11 @@ write(os.path.join(DIST, 'userContent.css'), ns + '''/*
 ''' + pages.replace(ns, '') + '''
 }
 ''')
+
+# 5) Everything worked: replace dist/
+out = os.path.join(ROOT, 'dist')
+shutil.rmtree(out, ignore_errors=True)
+shutil.copytree(DIST, out)
 
 for f in sorted(os.listdir(DIST)):
     print(f'{os.path.getsize(os.path.join(DIST, f)):>9}  dist/{f}')
