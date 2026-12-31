@@ -1,11 +1,11 @@
 {
   "manifest_version": 2,
-  "name": "Zen Dark",
+  "name": "Zenbird",
   "version": "0.2.0",
   "description": "Ruhiges Dark Theme für Thunderbird: wenig Linien, viel Raum, Hugeicons und ein Akzent in der Windows-Akzentfarbe.",
   "browser_specific_settings": {
     "gecko": {
-      "id": "zen-dark@thunderbird-theme",
+      "id": "zenbird@thunderbird-theme",
       "strict_min_version": "128.0"
     }
   },

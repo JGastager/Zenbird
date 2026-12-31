@@ -1,4 +1,4 @@
-// Zen Dark – Ergänzung
+// Zenbird – Ergänzung
 // 1) Angezeigte Mails: Hintergrund wie der Lesebereich, Text als ruhige Spalte.
 //    (Der Verfassen-Editor bleibt bewusst unverändert: er soll zeigen, was gesendet wird.)
 //    document_start: der warme Hintergrund steht, bevor die Mail gezeichnet wird

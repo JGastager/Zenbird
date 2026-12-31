@@ -1,6 +1,6 @@
 # Zenbird
 
-**Zen Dark** – a calm, warm dark theme for Thunderbird: few lines, lots of space, Hugeicons, and your Windows accent colour as the only accent.
+**Zenbird** – a calm, warm dark theme for Thunderbird: few lines, lots of space, Hugeicons, and your Windows accent colour as the only accent.
 
 Tested with Thunderbird 162 (Release) on Windows. Requires Thunderbird 128 or newer.
 
@@ -8,8 +8,8 @@ Tested with Thunderbird 162 (Release) on Windows. Requires Thunderbird 128 or ne
 
 | Part | What it does |
 | --- | --- |
-| **Zen Dark** (theme) | Window colours plus a `theme_experiment` stylesheet for the main window, folder pane, message list (cards and table), message header, compose window, address book, calendar, tasks and chat. |
-| **Zen Dark – Ergänzung** (companion add-on) | Reaches what a theme can't: <ul><li>message content shown as a quiet reading column</li><li>settings, add-ons manager, account settings and dialogs</li><li>Hugeicons on pages that block embedded images</li><li>a collapsing message header</li><li>writing new mail **inside the preview pane** instead of a separate window</li></ul> |
+| **Zenbird** (theme) | Window colours plus a `theme_experiment` stylesheet for the main window, folder pane, message list (cards and table), message header, compose window, address book, calendar, tasks and chat. |
+| **Zenbird – Ergänzung** (companion add-on) | Reaches what a theme can't: <ul><li>message content shown as a quiet reading column</li><li>settings, add-ons manager, account settings and dialogs</li><li>Hugeicons on pages that block embedded images</li><li>a collapsing message header</li><li>writing new mail **inside the preview pane** instead of a separate window</li></ul> |
 | `userChrome.css` / `userContent.css` | Alternative without add-ons (fewer features). |
 
 Design details:
@@ -21,9 +21,9 @@ Design details:
 
 ## Install
 
-1. Download `Zen-Dark-0.2.0.xpi` and `Zen-Dark-Ergaenzung-0.2.0.xpi` from [`dist/`](dist/).
+1. Download `Zenbird-0.2.0.xpi` and `Zenbird-Ergaenzung-0.2.0.xpi` from [`dist/`](dist/).
 2. In Thunderbird, open *Add-ons and Themes*, then the gear menu, then *Install Add-on From File…*. Install both files.
-3. Activate the theme **Zen Dark**.
+3. Activate the theme **Zenbird**.
 
 The companion is an *experiment* add-on: it needs full access to Thunderbird's interface and asks for that when you install it.
 
@@ -33,7 +33,7 @@ The companion is an *experiment* add-on: it needs full access to Thunderbird's i
 2. Set `toolkit.legacyUserProfileCustomizations.stylesheets` to `true` in the Config Editor.
 3. Restart Thunderbird.
 
-This works best together with the Zen Dark theme or the built-in *Dark* theme.
+This works best together with the Zenbird theme or the built-in *Dark* theme.
 
 ## Build
 

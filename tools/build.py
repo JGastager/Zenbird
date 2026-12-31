@@ -5,8 +5,8 @@
   python3 tools/build.py
 
 dist/
-  Zen-Dark-<version>.xpi              theme (theme_experiment stylesheet)
-  Zen-Dark-Ergaenzung-<version>.xpi   companion add-on (mail content, settings, compose …)
+  Zenbird-<version>.xpi              theme (theme_experiment stylesheet)
+  Zenbird-Ergaenzung-<version>.xpi   companion add-on (mail content, settings, compose …)
   userChrome.css / userContent.css    alternative without add-ons
 """
 import hashlib, json, os, shutil, subprocess, sys, zipfile
@@ -61,20 +61,20 @@ write(os.path.join(BUILD, 'icons.css'), icons)
 full = read(os.path.join(SRC, 'theme/zen.css')) + icons
 py('pages.py')  # writes build/pages.css and build/pages-icons.css
 
-notice = ('Zen Dark verwendet Hugeicons (Free, https://hugeicons.com), MIT-Lizenz.\n'
+notice = ('Zenbird verwendet Hugeicons (Free, https://hugeicons.com), MIT-Lizenz.\n'
           'Die Icons wurden eingefärbt und in der Größe angepasst.\n\n'
           + read(os.path.join(TOOLS, 'hugeicons-LICENSE.txt')))
 
 # 2) Theme (hashed stylesheet name, so Thunderbird never serves a cached copy)
 theme = os.path.join(BUILD, 'theme')
-css_name = 'zen-dark-' + sha(full) + '.css'
+css_name = 'zenbird-' + sha(full) + '.css'
 manifest = json.loads(read(os.path.join(SRC, 'theme/manifest.json')))
 version = manifest['version']
 manifest['theme_experiment']['stylesheet'] = css_name
 write(os.path.join(theme, 'manifest.json'), json.dumps(manifest, ensure_ascii=False, indent=2))
 write(os.path.join(theme, css_name), full)
 write(os.path.join(theme, 'THIRD-PARTY-NOTICES.txt'), notice)
-zipdir(theme, os.path.join(DIST, f'Zen-Dark-{version}.xpi'))
+zipdir(theme, os.path.join(DIST, f'Zenbird-{version}.xpi'))
 
 # 3) Companion add-on
 comp = os.path.join(BUILD, 'companion')
@@ -100,7 +100,7 @@ impl = (read(impl_path)
 write(impl_path, impl)
 write(os.path.join(comp, 'THIRD-PARTY-NOTICES.txt'), notice)
 comp_version = json.loads(read(os.path.join(comp, 'manifest.json')))['version']
-zipdir(comp, os.path.join(DIST, f'Zen-Dark-Ergaenzung-{comp_version}.xpi'))
+zipdir(comp, os.path.join(DIST, f'Zenbird-Ergaenzung-{comp_version}.xpi'))
 
 # 4) userChrome.css / userContent.css (alternative without add-ons)
 uc = full.replace('  Diese Datei lädt das Theme über „theme_experiment“.',
@@ -113,10 +113,10 @@ write(os.path.join(DIST, 'userChrome.css'), uc)
 ns = '@namespace html url("http://www.w3.org/1999/xhtml");\n'
 reader = read(os.path.join(c, 'reader.css')).split('*/', 1)[1]
 write(os.path.join(DIST, 'userContent.css'), ns + '''/*
-  Zen Dark – userContent.css (Weg über userChrome.css, ohne die Ergänzung)
+  Zenbird – userContent.css (Weg über userChrome.css, ohne die Ergänzung)
   1) Angezeigte Mails: Hintergrund wie der Lesebereich, Text als ruhige Spalte.
   2) Einstellungen, Add-ons, Kontoeinstellungen: Zen-Palette (ohne Icons).
-  Wer Theme + „Zen Dark – Ergänzung“ nutzt, braucht diese Datei nicht.
+  Wer Theme + „Zenbird – Ergänzung“ nutzt, braucht diese Datei nicht.
 */
 @-moz-document url-prefix("mailbox:"), url-prefix("imap:"), url-prefix("news:"), url-prefix("ews:"), url-prefix("graph:") {
 ''' + reader.strip() + '''

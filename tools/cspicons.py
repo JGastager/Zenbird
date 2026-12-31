@@ -1,6 +1,6 @@
 # Hugeicons als Dateien für Seiten, die eingebettete Bilder (data:) verbieten
 # (Add-ons-Verwaltung, Kontoübersicht, Verfassen, Feed-Konto-Einstellungen).
-# Die Ergänzung registriert sie als chrome://zendark/content/icons/…, das ist dort
+# Die Ergänzung registriert sie als chrome://zenbird/content/icons/…, das ist dort
 # erlaubt. Gefärbt wird über context-stroke/context-fill wie bei Thunderbirds
 # eigenen Icons: die Farbe kommt aus dem Stil der jeweiligen Seite.
 import os, re, sys
@@ -40,9 +40,9 @@ def put(name, size, sub=''):
         os.makedirs(f'{OUT}/{sub}', exist_ok=True)
         open(f'{OUT}/{sub + "/" if sub else ""}{f}', 'w').write(raw(name, size, paint))
         written.add(key)
-    return f'chrome://zendark/content/icons/{sub + "/" if sub else ""}{f}'
+    return f'chrome://zenbird/content/icons/{sub + "/" if sub else ""}{f}'
 
-css = ['/* Zen Dark – Ergänzung: Hugeicons für Seiten ohne eingebettete Bilder.\n'
+css = ['/* Zenbird – Ergänzung: Hugeicons für Seiten ohne eingebettete Bilder.\n'
        '   Erzeugt von gen/cspicons.py, nicht von Hand pflegen. */',
        ':root {']
 for v, n, sz in entries():

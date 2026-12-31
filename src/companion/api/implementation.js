@@ -1,10 +1,10 @@
-/* Zen Dark – Ergänzung: Seiten-Stile
+/* Zenbird – Ergänzung: Seiten-Stile
  *
  * Ein Theme erreicht in Thunderbird nur Dokumente mit Theme-Unterstützung
  * (Hauptfenster, Ordner/Liste, Mail-Kopf, Adressbuch). Einstellungen,
  * Add-ons-Verwaltung, Kontoeinstellungen und viele Dialoge bleiben sonst im
  * Standard-Dunkel. Diese Datei lädt pages.css als Stylesheet in genau diese
- * Dokumente – und nur, solange „Zen Dark“ das aktive Theme ist.
+ * Dokumente – und nur, solange „Zenbird“ das aktive Theme ist.
  */
 "use strict";
 
@@ -14,7 +14,7 @@ var { ExtensionCommon } = ChromeUtils.importESModule(
 
 Cu.importGlobalProperties(["fetch"]);
 
-const THEME_ID = "zen-dark@thunderbird-theme";
+const THEME_ID = "zenbird@thunderbird-theme";
 const PAGE_PREFIXES = [
   "about:preferences",
   "about:addons",
@@ -24,7 +24,7 @@ const PAGE_PREFIXES = [
 ];
 
 // Seiten, die eingebettete Bilder (data:) per CSP verbieten: dort kommen die
-// Hugeicons als chrome://zendark/…-Dateien (csp-icons.css)
+// Hugeicons als chrome://zenbird/…-Dateien (csp-icons.css)
 const CSP_DOCS = [
   "about:addons",
   "chrome://messenger/content/msgAccountCentral.xhtml",
@@ -139,7 +139,7 @@ const COMPOSE_URL =
 
 var zenPages = class extends ExtensionCommon.ExtensionAPI {
   onStartup() {
-    // Icon-Dateien als chrome://zendark/content/… bereitstellen
+    // Icon-Dateien als chrome://zenbird/content/… bereitstellen
     try {
       const aomStartup = Cc[
         "@mozilla.org/addons/addon-manager-startup;1"
@@ -150,11 +150,11 @@ var zenPages = class extends ExtensionCommon.ExtensionAPI {
         this.extension.rootURI
       );
       this.chromeHandle = aomStartup.registerChrome(manifestURI, [
-        ["content", "zendark", "chrome/"],
+        ["content", "zenbird", "chrome/"],
       ]);
       Services.obs.notifyObservers(null, "chrome-flush-caches");
     } catch (e) {
-      console.error("Zen Dark: chrome-Registrierung", e);
+      console.error("Zenbird: chrome-Registrierung", e);
     }
     this.cspSheet = this.extension.rootURI.resolve("csp-icons.css");
     this.navIcons = {};
@@ -176,7 +176,7 @@ var zenPages = class extends ExtensionCommon.ExtensionAPI {
     try {
       const scope = {};
       Services.scriptloader.loadSubScript(
-        "chrome://zendark/content/composer.js?" + Date.now(),
+        "chrome://zenbird/content/composer.js?" + Date.now(),
         scope
       );
       const editorSheet = this.extension.baseURL + "compose.css";
@@ -197,7 +197,7 @@ var zenPages = class extends ExtensionCommon.ExtensionAPI {
         },
       });
     } catch (e) {
-      console.error("Zen Dark: composer.js", e);
+      console.error("Zenbird: composer.js", e);
     }
     this.observer = subject => {
       const doc = subject;
@@ -229,7 +229,7 @@ var zenPages = class extends ExtensionCommon.ExtensionAPI {
         try {
           this.composer.intercept(doc.defaultView);
         } catch (e) {
-          console.error("Zen Dark: Editor", e);
+          console.error("Zenbird: Editor", e);
         }
       }
       if (!wanted(doc)) {
@@ -320,7 +320,7 @@ var zenPages = class extends ExtensionCommon.ExtensionAPI {
         addFolderToggle(doc);
         this.panes.add(Cu.getWeakReference(doc));
       } catch (e) {
-        console.error("Zen Dark: Ordner-Knopf", e);
+        console.error("Zenbird: Ordner-Knopf", e);
       }
     };
     if (doc.readyState === "loading") {
@@ -339,7 +339,7 @@ var zenPages = class extends ExtensionCommon.ExtensionAPI {
         })
       );
     } catch (e) {
-      console.error("Zen Dark: Schriften nicht geladen", e);
+      console.error("Zenbird: Schriften nicht geladen", e);
       this.fontData = [];
     }
     const waiting = this.fontWaiting;
@@ -372,7 +372,7 @@ var zenPages = class extends ExtensionCommon.ExtensionAPI {
         doc.fonts.add(face);
         doc.__zenFonts.push(face);
       } catch (e) {
-        console.error("Zen Dark: Schrift", family, e);
+        console.error("Zenbird: Schrift", family, e);
       }
     }
   }
@@ -400,7 +400,7 @@ var zenPages = class extends ExtensionCommon.ExtensionAPI {
       }
     };
     // Bilder aus data: verboten (z. B. viele Kontoeinstellungs-Seiten):
-    // dann die Icons als chrome://zendark-Dateien laden
+    // dann die Icons als chrome://zenbird-Dateien laden
     img.onerror = () => {
       img.remove();
       this.applyCsp(doc);
@@ -529,7 +529,7 @@ var zenPages = class extends ExtensionCommon.ExtensionAPI {
       const wu = cw.windowUtils;
       wu.loadSheetUsingURIString(this.extension.baseURL + "reader.css", wu.USER_SHEET);
     } catch (e) {
-      console.error("Zen Dark: Lese-Stylesheet", e);
+      console.error("Zenbird: Lese-Stylesheet", e);
     }
   }
 

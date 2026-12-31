@@ -1,11 +1,11 @@
 {
   "manifest_version": 2,
-  "name": "Zen Dark – Ergänzung",
+  "name": "Zenbird – Ergänzung",
   "version": "0.2.0",
-  "description": "Ergänzung zum Theme Zen Dark: gestaltet Mail-Inhalt, Einstellungen, Add-ons-Verwaltung, Kontoeinstellungen und Dialoge im Zen-Stil.",
+  "description": "Ergänzung zum Theme Zenbird: gestaltet Mail-Inhalt, Einstellungen, Add-ons-Verwaltung, Kontoeinstellungen und Dialoge im Zen-Stil.",
   "browser_specific_settings": {
     "gecko": {
-      "id": "zen-dark-reader@thunderbird-theme",
+      "id": "zenbird-reader@thunderbird-theme",
       "strict_min_version": "128.0"
     }
   },

@@ -1,4 +1,4 @@
-/* Zen Dark – Ergänzung: Schreiben im Vorschaubereich
+/* Zenbird – Ergänzung: Schreiben im Vorschaubereich
  *
  * Thunderbird kann nicht in einem Tab oder in der Vorschau schreiben. Statt
  * einen eigenen, abgespeckten Editor nachzubauen, wird hier Thunderbirds
@@ -138,7 +138,7 @@ var ZenComposer = class {
       try {
         wu.loadSheetUsingURIString(url, wu.AUTHOR_SHEET);
       } catch (e) {
-        console.error("Zen Dark: Stylesheet", url, e);
+        console.error("Zenbird: Stylesheet", url, e);
       }
     }
 
@@ -238,7 +238,7 @@ var ZenComposer = class {
         cwu.loadSheetUsingURIString(this.opts.editorSheet, cwu.AUTHOR_SHEET);
       }
     } catch (e) {
-      console.error("Zen Dark: Editor-Stil", e);
+      console.error("Zenbird: Editor-Stil", e);
     }
   }
 
@@ -249,7 +249,7 @@ var ZenComposer = class {
         w.close();
       }
     } catch (e) {
-      console.error("Zen Dark: Schließen", e);
+      console.error("Zenbird: Schließen", e);
     }
   }
 

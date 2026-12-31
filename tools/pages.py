@@ -10,7 +10,7 @@ head=head.replace(ns,'')
 menus=s[s.index("/* Menüs & Popups"):s.index("/* ═════════════ Buttons, Hinweisleisten")] if "/* Menüs & Popups" in s else ""
 extra=open(S+'companion/pages-extra.css').read()
 open(B+'pages-icons.css','w').write(open(B+'icons.css').read())
-open(B+'pages.css','w').write(ns+"/* Zen Dark – Ergänzung: Stile für Einstellungen, Add-ons, Kontoeinstellungen und Dialoge.\n   Wird aus zen.css erzeugt. */\n"+head+menus+btn+extra)
+open(B+'pages.css','w').write(ns+"/* Zenbird – Ergänzung: Stile für Einstellungen, Add-ons, Kontoeinstellungen und Dialoge.\n   Wird aus zen.css erzeugt. */\n"+head+menus+btn+extra)
 
 # Masken der Einstellungs-Navigation auch in pages.css (für userContent.css)
 import re as _re
