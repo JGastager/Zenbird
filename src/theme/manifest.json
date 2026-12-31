@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Zenbird",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Ruhiges Dark Theme für Thunderbird: wenig Linien, viel Raum, Hugeicons und ein Akzent in der Windows-Akzentfarbe.",
   "browser_specific_settings": {
     "gecko": {

@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Zenbird – Ergänzung",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Ergänzung zum Theme Zenbird: gestaltet Mail-Inhalt, Einstellungen, Add-ons-Verwaltung, Kontoeinstellungen und Dialoge im Zen-Stil.",
   "browser_specific_settings": {
     "gecko": {

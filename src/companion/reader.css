@@ -12,7 +12,7 @@
    TB sets color-scheme:dark on :root when dark mode + mail.dark-reader.enabled,
    so light-dark() resolves per message; toggle off → original (Canvas) */
 :root {
-  background-color: light-dark(Canvas, #141413) !important;
+  background-color: light-dark(var(--zen-mail-bg, transparent), var(--zen-mail-bg, #141413)) !important; /* eigene Farbe der Mail füllt die ganze Fläche (alignMessage) */
   scrollbar-color: light-dark(auto, #32302C) transparent;
   scrollbar-width: thin;
   scrollbar-gutter: stable;

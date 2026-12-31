@@ -558,8 +558,111 @@ var zenPages = class extends ExtensionCommon.ExtensionAPI {
       cw.__zenReader = this.instanceId;
       const wu = cw.windowUtils;
       wu.loadSheetUsingURIString(this.extension.baseURL + "reader.css", wu.USER_SHEET);
+      const id = this.instanceId;
+      const align = () => {
+        try {
+          if (cw.__zenReader === id && this.extension && themeActive()) {
+            this.alignMessage(cw);
+          }
+        } catch (e) {}
+      };
+      let timer = 0;
+      if (cw.document.readyState === "loading") {
+        cw.addEventListener("DOMContentLoaded", align, { once: true });
+      } else {
+        align();
+      }
+      if (cw.document.readyState !== "complete") {
+        cw.addEventListener("load", align, { once: true });
+      }
+      cw.addEventListener("resize", () => {
+        cw.clearTimeout(timer);
+        timer = cw.setTimeout(align, 120);
+      });
     } catch (e) {
       console.error("Zenbird: Lese-Stylesheet", e);
+    }
+  }
+
+  // Newsletter linksbündig wie der Mail-Kopf: von außen nach innen durch die
+  // seitenbreiten Hüllen gehen und nur den ersten zentrierten Block nach links
+  // setzen. Alles innerhalb dieses Blocks bleibt, wie der Absender es wollte.
+  alignMessage(cw) {
+    const COLUMN = 640;
+    const page = cw.innerWidth;
+    const body = cw.document.body;
+    if (!body) {
+      return;
+    }
+    const root = cw.document.documentElement;
+    const roomy = page >= COLUMN + 80;
+    let surface = "";
+    root.style.removeProperty("--zen-mail-bg");
+    const wide = r => r.width >= page * 0.85;
+    const set = (el, name, value) => el.style.setProperty(name, value, "important");
+    const blank = el =>
+      !el.textContent.trim() && !el.querySelector("img, table, svg, video, hr, input");
+    let budget = 600;
+    const walk = (el, depth) => {
+      const cs = cw.getComputedStyle(el);
+      const box = el.getBoundingClientRect();
+      const left = box.left + parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth);
+      const right = box.right - parseFloat(cs.paddingRight) - parseFloat(cs.borderRightWidth);
+      // Hintergrundfarbe der Mail: soll bis zum Rand und unten weiterlaufen
+      // (steht oft nicht an der Zeile, sondern gleich an allen ihren Zellen)
+      const colors = new Set(
+        el.localName === "tr"
+          ? Array.from(el.cells, c => cw.getComputedStyle(c).backgroundColor)
+          : [cs.backgroundColor]
+      );
+      const [color] = colors;
+      if (!surface && colors.size === 1 && !/^(transparent|rgba\(.*, 0(\.\d+)?\))$/.test(color) &&
+          wide(box) && box.height >= body.scrollHeight * 0.6) {
+        surface = color;
+      }
+      // Randspalte: leere erste Zelle, die den Inhalt nur in die Mitte schiebt
+      if (roomy && el.localName === "tr" && el.cells.length > 1) {
+        const first = el.cells[0];
+        if (blank(first) && first.getBoundingClientRect().width > 24) {
+          for (const name of ["width", "min-width", "padding-left", "padding-right"]) {
+            set(first, name, "0");
+          }
+        }
+      }
+      let blocks = 0;
+      for (const child of el.children) {
+        if (--budget < 0) {
+          return;
+        }
+        const ccs = cw.getComputedStyle(child);
+        if (ccs.display === "none" || /^(absolute|fixed)$/.test(ccs.position)) {
+          continue;
+        }
+        if (ccs.display.startsWith("inline")) {
+          continue;
+        }
+        const r = child.getBoundingClientRect();
+        if (!r.width) {
+          continue;
+        }
+        blocks++;
+        const before = r.left - left;
+        const after = right - r.right;
+        if (roomy && !ccs.display.startsWith("table-") && before > 8 && Math.abs(before - after) < 6) {
+          set(child, "margin-left", "0");
+          set(child, "margin-right", "auto");
+        } else if (wide(r) && depth < 30) {
+          walk(child, depth + 1);
+        }
+      }
+      // seitenbreite Zeile nur mit Text oder Bild: in derselben Spalte zentrieren
+      if (roomy && !blocks && wide(box) && /center/.test(cs.textAlign) && !blank(el)) {
+        set(el, "padding-right", `max(${cs.paddingRight}, calc(100% - ${COLUMN}px))`);
+      }
+    };
+    walk(body, 0);
+    if (surface) {
+      root.style.setProperty("--zen-mail-bg", surface);
     }
   }
 
